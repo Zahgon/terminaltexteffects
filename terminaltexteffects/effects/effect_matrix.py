@@ -278,61 +278,19 @@ class MatrixIterator(BaseEffectIterator[MatrixConfig]):
 
         def setup_column(self, phase: str) -> None:
             """Set up the rain column for the specified phase."""
-            self.pending_characters.clear()
-            self.phase = phase
-            for character in self.characters:
-                self.terminal.set_character_visibility(character, is_visible=False)
-                self.pending_characters.append(character)
-                character.motion.current_coord = character.input_coord
-            self.visible_characters: list[EffectCharacter] = []
-            if self.phase == "fill":
-                self.base_rain_fall_delay = random.randint(
-                    max(self.config.rain_fall_delay_range[0] // 3, 1),
-                    max(self.config.rain_fall_delay_range[1] // 3, 1),
-                )
-            else:
-                self.base_rain_fall_delay = random.randint(
-                    self.config.rain_fall_delay_range[0],
-                    self.config.rain_fall_delay_range[1],
-                )
-            self.active_rain_fall_delay = 0
-            if self.phase == "rain":
-                self.length = random.randint(max(1, int(len(self.characters) * 0.1)), len(self.characters))
-            else:
-                self.length = len(self.characters)
-            self.hold_time = 0
-            if self.length == len(self.characters):
-                self.hold_time = random.randint(20, 45)
+            pass
 
         def trim_column(self) -> None:
             """Trim the rain column."""
-            if not self.visible_characters:
-                return
-            popped_char = self.visible_characters.pop(0)
-            self.terminal.set_character_visibility(popped_char, is_visible=False)
-            if len(self.visible_characters) > 1:
-                self.fade_last_character()
+            pass
 
         def drop_column(self) -> None:
             """Drop the rain column."""
-            out_of_canvas = []
-            for character in self.visible_characters:
-                character.motion.current_coord = Coord(
-                    character.motion.current_coord.column,
-                    character.motion.current_coord.row - 1,
-                )
-                if character.motion.current_coord.row < self.terminal.canvas.bottom:
-                    self.terminal.set_character_visibility(character, is_visible=False)
-                    out_of_canvas.append(character)
-            self.visible_characters = [char for char in self.visible_characters if char not in out_of_canvas]
+            pass
 
         def fade_last_character(self) -> None:
             """Fade the last character in the rain column."""
-            darker_color = Animation.adjust_color_brightness(random.choice(self.rain_colors[-3:]), 0.65)  # type: ignore[arg-type]
-            self.visible_characters[0].animation.set_appearance(
-                self.visible_characters[0].animation.current_character_visual.symbol,
-                colors=ColorPair(fg=darker_color),
-            )
+            pass
 
         def resolve_char(self) -> EffectCharacter:
             """Resolve a character in the rain column.
@@ -341,77 +299,11 @@ class MatrixIterator(BaseEffectIterator[MatrixConfig]):
                 EffectCharacter: The resolved character.
 
             """
-            return self.visible_characters.pop(random.randint(0, len(self.visible_characters) - 1))
+            pass
 
         def tick(self) -> None:
             """Advance the rain column by one tick."""
-            if not self.active_rain_fall_delay:
-                if self.pending_characters:
-                    next_char = self.pending_characters.pop(0)
-                    next_char.animation.set_appearance(
-                        random.choice(self.matrix_symbols),
-                        colors=ColorPair(fg=self.config.highlight_color),
-                    )
-                    previous_character = self.visible_characters[-1] if self.visible_characters else None
-                    # if there is a previous character, remove the highlight
-                    if previous_character:
-                        previous_character.animation.set_appearance(
-                            previous_character.animation.current_character_visual.symbol,
-                            colors=ColorPair(
-                                fg=random.choice(self.rain_colors),
-                            ),
-                        )
-                    self.terminal.set_character_visibility(next_char, is_visible=True)
-                    self.visible_characters.append(next_char)
-
-                # if no pending characters, but still visible characters, trim the column
-                # unless the column is the full height of the canvas, then respect the hold
-                # time before trimming
-                elif self.visible_characters:
-                    # adjust the bottom character color to remove the lightlight.
-                    # always do this on the first hold frame, then
-                    # randomly adjust the bottom character's color
-                    # this is separately handled from the rest to prevent the
-                    # highlight color from being replaced before appropriate
-                    if (
-                        self.visible_characters[-1].animation.current_character_visual.colors
-                        and self.visible_characters[-1].animation.current_character_visual.colors.fg_color
-                        == self.config.highlight_color
-                    ):
-                        self.visible_characters[-1].animation.set_appearance(
-                            self.visible_characters[-1].animation.current_character_visual.symbol,
-                            colors=ColorPair(fg=random.choice(self.rain_colors)),
-                        )
-
-                    if self.hold_time:
-                        self.hold_time -= 1
-                    elif self.phase == "rain":
-                        if random.random() < self.column_drop_chance:
-                            self.drop_column()
-                        self.trim_column()
-
-                # if the column is longer than the preset length while still adding characters, trim it
-                if len(self.visible_characters) > self.length:
-                    self.trim_column()
-                self.active_rain_fall_delay = self.base_rain_fall_delay
-
-            else:
-                self.active_rain_fall_delay -= 1
-
-            # randomly change the symbol and/or color of the characters
-            next_color: Color | None
-            for character in self.visible_characters:
-                if random.random() < self.config.symbol_swap_chance:
-                    next_symbol = random.choice(self.matrix_symbols)
-                else:
-                    next_symbol = character.animation.current_character_visual.symbol
-                if random.random() < self.config.color_swap_chance:
-                    next_color = random.choice(self.rain_colors)
-                elif character.animation.current_character_visual.colors:
-                    next_color = character.animation.current_character_visual.colors.fg_color
-                else:
-                    next_color = None
-                character.animation.set_appearance(next_symbol, colors=ColorPair(fg=next_color))
+            pass
 
     def __init__(self, effect: Matrix) -> None:
         """Initialize the Matrix effect iterator."""
@@ -431,74 +323,7 @@ class MatrixIterator(BaseEffectIterator[MatrixConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-            final_fg_color = self.character_final_color_map[character].fg_color
-            final_bg_color = self.character_final_color_map[character].bg_color
-            resolve_scn = character.animation.new_scene(scene_id="resolve")
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_gradient = (
-                    Gradient(self.config.highlight_color, final_fg_color, steps=8)
-                    if final_fg_color
-                    else None
-                )
-                bg_gradient = (
-                    Gradient(self.config.highlight_color, final_bg_color, steps=8)
-                    if final_bg_color
-                    else None
-                )
-                if fg_gradient or bg_gradient:
-                    resolve_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    resolve_scn.add_frame(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        colors=ColorPair(),
-                    )
-            else:
-                assert final_fg_color is not None
-                for color in Gradient(
-                    self.config.highlight_color,
-                    final_fg_color,
-                    steps=8,
-                ):
-                    resolve_scn.add_frame(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        colors=ColorPair(fg=color),
-                    )
-
-        for column_chars in self.terminal.get_characters_grouped(
-            argutils.CharacterGroup.COLUMN_LEFT_TO_RIGHT,
-            outer_fill_chars=True,
-            inner_fill_chars=True,
-        ):
-            column_chars.reverse()
-            self.pending_columns.append(
-                MatrixIterator.RainColumn(column_chars, self.terminal, self.config, self.rain_colors),
-            )
-        random.shuffle(self.pending_columns)
+        pass
 
     def __next__(self) -> str:  # noqa: PLR0915
         """Return the next frame in the animation."""
@@ -598,8 +423,8 @@ class Matrix(BaseEffect[MatrixConfig]):
 
     @property
     def _config_cls(self) -> type[MatrixConfig]:
-        return MatrixConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[MatrixIterator]:
-        return MatrixIterator
+        pass

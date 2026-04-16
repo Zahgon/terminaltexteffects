@@ -18,9 +18,7 @@ def _hex_to_int(hex_color: str) -> tuple[int, int, int]:
         tuple[int, int, int]: A tuple of integers (red, green, blue) representing the color.
 
     """
-    hex_color = hex_color.strip("#")
-    ints = [int(hex_color[i : i + 2], 16) for i in range(0, 6, 2)]
-    return ints[0], ints[1], ints[2]
+    pass
 
 
 def _color(color_code: str | int, location: int) -> str:
@@ -40,23 +38,7 @@ def _color(color_code: str | int, location: int) -> str:
         ValueError: If the color code is not in the range 000000 -> FFFFFF or 0 -> 255.
 
     """
-    if isinstance(color_code, str):
-        color_ints = _hex_to_int(color_code)
-        sequence = f"\x1b[{location};2;{color_ints[0]};{color_ints[1]};{color_ints[2]}m"
-    elif isinstance(color_code, int):
-        if color_code not in range(256):
-            msg = f"Got color code ({color_code}): xterm color codes must be an integer: 0 <= n <= 255"
-            raise ValueError(msg)
-        sequence = f"\x1b[{location};5;{color_code}m"
-    else:
-        msg = (
-            f"Got color code ({color_code}): Color must be either hex string #000000 -> #FFFFFF or"
-            f" int xterm color code 0 <= n <= 255"
-        )
-        raise TypeError(
-            msg,
-        )
-    return sequence
+    pass
 
 
 def fg(color_code: str | int) -> str:
@@ -70,7 +52,7 @@ def fg(color_code: str | int) -> str:
         str: The ANSI escape sequence to set the foreground color.
 
     """
-    return _color(color_code, 38)
+    pass
 
 
 def bg(color_code: str | int) -> str:
@@ -84,4 +66,4 @@ def bg(color_code: str | int) -> str:
         str: The ANSI escape sequence to set the background color.
 
     """
-    return _color(color_code, 48)
+    pass

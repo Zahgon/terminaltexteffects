@@ -139,74 +139,7 @@ class SmokeIterator(BaseEffectIterator[SmokeConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_gradient = tte.Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        blk = tte.Color("#000000")
-        smoke_gradient = tte.Gradient(
-            *self.config.smoke_gradient_stops,
-            *self.config.final_gradient_stops[::-1],
-            steps=(3, 4),
-        )
-        for character in self.terminal.get_characters(inner_fill_chars=True, outer_fill_chars=True):
-            self.terminal.set_character_visibility(character=character, is_visible=True)
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-                base_colors = tte.ColorPair(fg=blk)
-            else:
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=final_gradient_mapping.get(
-                        character.input_coord,
-                        blk,
-                    ),
-                )
-                base_colors = tte.ColorPair(fg=self.config.starting_color)
-            paint_chars = (character.input_symbol,)
-            paint_scn = character.animation.new_scene(scene_id="paint")
-            if self.terminal.config.existing_color_handling == "dynamic":
-                paint_scn.add_frame(character.input_symbol, 5, colors=self.character_final_color_map[character])
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color
-                assert final_fg_color is not None
-                paint_gradient = tte.Gradient(
-                    *self.config.final_gradient_stops,
-                    final_fg_color,
-                    steps=5,
-                )
-                paint_scn.apply_gradient_to_symbols(paint_chars, duration=5, fg_gradient=paint_gradient)
-
-            smoke_scn = character.animation.new_scene(scene_id="smoke")
-            if self.terminal.config.existing_color_handling == "dynamic":
-                for smoke_symbol in self.config.smoke_symbols:
-                    smoke_scn.add_frame(smoke_symbol, 10, colors=self.character_final_color_map[character])
-            else:
-                smoke_scn.apply_gradient_to_symbols(self.config.smoke_symbols, 3, fg_gradient=smoke_gradient)
-            character.event_handler.register_event(
-                event=tte.Event.SCENE_COMPLETE,
-                caller=smoke_scn,
-                action=tte.Action.ACTIVATE_SCENE,
-                target=paint_scn,
-            )
-            character.animation.set_appearance(
-                character.input_symbol,
-                colors=base_colors,
-            )
-
-        while not self.gen_alg.complete:
-            self.gen_alg.step()
-
-        # trigger effects on starting char since it will not be 'explored'
-        if self.fill_alg.starting_char:
-            self.fill_alg.starting_char.animation.activate_scene("smoke")
-            self.active_characters.add(self.fill_alg.starting_char)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame of the effect."""
@@ -228,8 +161,8 @@ class Smoke(BaseEffect[SmokeConfig]):
 
     @property
     def _config_cls(self) -> type[SmokeConfig]:
-        return SmokeConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SmokeIterator]:
-        return SmokeIterator
+        pass

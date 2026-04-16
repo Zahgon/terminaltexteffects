@@ -37,9 +37,7 @@ def get_effect_resources() -> tuple[str, type[BaseEffect], type[BaseConfig]]:
 
 
 def _etch_pattern_type_parser(value: str) -> argutils.CharacterGroup | str:
-    if value == "algorithm":
-        return "algorithm"
-    return argutils.CharacterGroupArg.type_parser(value)
+    pass
 
 
 @dataclass
@@ -252,28 +250,7 @@ class LaserEtchIterator(BaseEffectIterator[LaserEtchConfig]):
                 char.animation.activate_scene(laser_scn)
 
         def _make_sparks(self) -> deque[tte.EffectCharacter]:
-            sparks: deque[tte.EffectCharacter] = deque()
-            for _ in range(2000):
-                new_char = self.terminal.add_character(random.choice((".", ",", "*")), self.position)
-
-                spark_scn = new_char.animation.new_scene(scene_id="spark")
-                for color in self.spark_gradient:
-                    spark_scn.add_frame(
-                        new_char.input_symbol,
-                        self.config.spark_cooling_frames,
-                        colors=tte.ColorPair(fg=color),
-                    )
-
-                new_char.event_handler.register_event(
-                    tte.EventHandler.Event.SCENE_COMPLETE,
-                    spark_scn,
-                    tte.EventHandler.Action.CALLBACK,
-                    tte.EventHandler.Callback(lambda c: self.terminal.set_character_visibility(c, is_visible=False)),
-                )
-
-                new_char.layer = 2
-                sparks.append(new_char)
-            return sparks
+            pass
 
         def reposition(self, target: tte.Coord) -> None:
             """Reposition the laser beam to the target coordinate.
@@ -285,14 +262,7 @@ class LaserEtchIterator(BaseEffectIterator[LaserEtchConfig]):
                 target (Coord): The target coordinate for the laser beam.
 
             """
-            self.position = target
-            row = target.row
-            col = target.column
-            for char in self.beam_chars:
-                char.motion.set_coordinate(tte.Coord(col, row))
-                row += 1
-                col += 1
-            self.emit_sparks()
+            pass
 
         def emit_sparks(self, spark_count: int = 1) -> None:
             """Emit sparks from the laser beam.
@@ -304,30 +274,11 @@ class LaserEtchIterator(BaseEffectIterator[LaserEtchConfig]):
                 spark_count (int, optional): Number of spark characters to emit. Defaults to 1.
 
             """
-            for _ in range(spark_count):
-                next_spark = self.sparks[-1]
-                self.sparks.rotate(1)
-                next_spark.motion.set_coordinate(self.position)
-                if next_spark.animation.active_scene:
-                    next_spark.animation.active_scene.reset_scene()
-                self.terminal.set_character_visibility(next_spark, is_visible=True)
-                spark_path = next_spark.motion.new_path(ease=tte.easing.out_sine, speed=0.3)
-                fall_target_coord = tte.Coord(
-                    random.randint(self.position.column - 20, self.position.column + 20),
-                    self.terminal.canvas.bottom,
-                )
-                spark_path.new_waypoint(
-                    fall_target_coord,
-                    bezier_control=tte.Coord(fall_target_coord.column, self.position.row + random.randint(-10, 20)),
-                )
-                next_spark.motion.activate_path(spark_path)
-                next_spark.animation.activate_scene("spark")
-                self.active_chars.add(next_spark)
+            pass
 
         def disable(self) -> None:
             """Disable the laser beam by setting the visibility of the beam characters to False."""
-            for char in self.beam_chars:
-                self.terminal.set_character_visibility(char, is_visible=False)
+            pass
 
     def __init__(self, effect: LaserEtch) -> None:
         """Initialize the effect iterator."""
@@ -342,79 +293,7 @@ class LaserEtchIterator(BaseEffectIterator[LaserEtchConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_fg_gradient = tte.Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_fg_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            final_fg_color: tte.Color | None
-            final_bg_color: tte.Color | None
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-                final_fg_color = self.character_final_color_map[character].fg_color
-                final_bg_color = self.character_final_color_map[character].bg_color
-                cool_gradient = tte.Gradient(
-                    *self.config.cool_gradient_stops,
-                    steps=8,
-                )
-            else:
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-                final_fg_color = self.character_final_color_map[character].fg_color
-                final_bg_color = self.character_final_color_map[character].bg_color
-                cool_gradient = tte.Gradient(
-                    *self.config.cool_gradient_stops,
-                    final_gradient_mapping[character.input_coord],
-                    steps=8,
-                )
-            spawn_scn = character.animation.new_scene(scene_id="spawn")
-            spawn_scn.add_frame("^", duration=3, colors=tte.ColorPair("#ffe680"))
-            for color in cool_gradient:
-                spawn_scn.add_frame(character.input_symbol, 3, colors=tte.ColorPair(fg=color))
-            if self.terminal.config.existing_color_handling == "dynamic":
-                if final_fg_color or final_bg_color:
-                    fg_gradient = (
-                        tte.Gradient(cool_gradient.spectrum[-1], final_fg_color, steps=8) if final_fg_color else None
-                    )
-                    bg_gradient = (
-                        tte.Gradient(cool_gradient.spectrum[-1], final_bg_color, steps=8) if final_bg_color else None
-                    )
-                    spawn_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        3,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    white_cooldown = tte.Gradient(cool_gradient.spectrum[-1], tte.Color("#ffffff"), steps=8)
-                    spawn_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        3,
-                        fg_gradient=white_cooldown,
-                    )
-                    spawn_scn.add_frame(character.input_symbol, 3, colors=tte.ColorPair())
-            character.animation.activate_scene(spawn_scn)
-        if self.config.etch_pattern in argutils.CharacterGroup._member_names_:
-            for n, char_list in enumerate(
-                self.terminal.get_characters_grouped(self.config.etch_pattern),
-            ):
-                if n % 2:
-                    self.pending_chars.extend(char_list[::-1])
-                else:
-                    self.pending_chars.extend(char_list)
-        elif self.config.etch_pattern == "algorithm":
-            algo = RecursiveBacktracker(self.terminal, limit_to_text_boundary=True)
-            while not algo.complete:
-                algo.step()
-            self.pending_chars = algo.char_link_order
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the effect."""
@@ -451,8 +330,8 @@ class LaserEtch(BaseEffect[LaserEtchConfig]):
 
     @property
     def _config_cls(self) -> type:
-        return LaserEtchConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type:
-        return LaserEtchIterator
+        pass

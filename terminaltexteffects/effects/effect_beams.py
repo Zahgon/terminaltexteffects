@@ -252,7 +252,7 @@ class BeamsIterator(BaseEffectIterator[BeamsConfig]):
 
         def increment_next_character_counter(self) -> None:
             """Increment the counter for the next character."""
-            self.next_character_counter += self.speed
+            pass
 
         def get_next_character(self) -> tte.EffectCharacter | None:
             """Get the next character in the group.
@@ -266,16 +266,7 @@ class BeamsIterator(BaseEffectIterator[BeamsConfig]):
                     already active.
 
             """
-            self.next_character_counter -= 1
-            next_character = self.characters.pop(0)
-            if next_character.animation.active_scene:
-                next_character.animation.active_scene.reset_scene()
-                return_value = None
-            else:
-                self.terminal.set_character_visibility(next_character, is_visible=True)
-                return_value = next_character
-            next_character.animation.activate_scene("beam_" + self.direction)
-            return return_value
+            pass
 
         def complete(self) -> bool:
             """Check if the group is complete.
@@ -284,7 +275,7 @@ class BeamsIterator(BaseEffectIterator[BeamsConfig]):
                 bool: True if the group is complete, False otherwise.
 
             """
-            return not self.characters
+            pass
 
     def __init__(self, effect: Beams) -> None:
         """Initialize the BeamsIterator.
@@ -306,97 +297,7 @@ class BeamsIterator(BaseEffectIterator[BeamsConfig]):
 
     def build(self) -> None:
         """Build the initial state for the Beams effect."""
-        final_gradient = tte.Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters(outer_fill_chars=True, inner_fill_chars=True):
-            if character.is_fill_character:
-                self.character_final_color_map[character] = tte.ColorPair(fg="#000000")
-                continue
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_color = character.animation.input_fg_color
-                bg_color = character.animation.input_bg_color
-                self.character_final_color_map[character] = tte.ColorPair(fg=fg_color, bg=bg_color)
-            else:
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-
-        beam_gradient = tte.Gradient(*self.config.beam_gradient_stops, steps=self.config.beam_gradient_steps)
-        groups: list[BeamsIterator.Group] = []
-        for row in self.terminal.get_characters_grouped(
-            argutils.CharacterGroup.ROW_TOP_TO_BOTTOM,
-            outer_fill_chars=True,
-            inner_fill_chars=True,
-        ):
-            groups.append(BeamsIterator.Group(row, "row", self.terminal, self.config))  # noqa: PERF401
-        for column in self.terminal.get_characters_grouped(
-            argutils.CharacterGroup.COLUMN_LEFT_TO_RIGHT,
-            outer_fill_chars=True,
-            inner_fill_chars=True,
-        ):
-            groups.append(BeamsIterator.Group(column, "column", self.terminal, self.config))  # noqa: PERF401
-        for group in groups:
-            for character in group.characters:
-                beam_row_scn = character.animation.new_scene(scene_id="beam_row")
-                beam_column_scn = character.animation.new_scene(scene_id="beam_column")
-                brigthen_scn = character.animation.new_scene(scene_id="brighten")
-                beam_row_scn.apply_gradient_to_symbols(
-                    self.config.beam_row_symbols,
-                    self.config.beam_gradient_frames,
-                    fg_gradient=beam_gradient,
-                )
-                beam_column_scn.apply_gradient_to_symbols(
-                    self.config.beam_column_symbols,
-                    self.config.beam_gradient_frames,
-                    fg_gradient=beam_gradient,
-                )
-                fg_fade_gradient = bg_fade_gradient = fg_brighten_gradient = bg_brighten_gradient = None
-                char_fg_color = self.character_final_color_map[character].fg_color
-                char_bg_color = self.character_final_color_map[character].bg_color
-                if char_fg_color:
-                    faded_fg_color = character.animation.adjust_color_brightness(char_fg_color, 0.3)
-                    fg_fade_gradient = tte.Gradient(char_fg_color, faded_fg_color, steps=10)
-                    fg_brighten_gradient = tte.Gradient(faded_fg_color, char_fg_color, steps=10)
-                if char_bg_color:
-                    faded_bg_color = character.animation.adjust_color_brightness(char_bg_color, 0.3)
-                    bg_fade_gradient = tte.Gradient(char_bg_color, faded_bg_color, steps=10)
-                    bg_brighten_gradient = tte.Gradient(faded_bg_color, char_bg_color, steps=10)
-
-                if fg_fade_gradient or bg_fade_gradient:
-                    beam_row_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        2,
-                        fg_gradient=fg_fade_gradient,
-                        bg_gradient=bg_fade_gradient,
-                    )
-                    beam_column_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        2,
-                        fg_gradient=fg_fade_gradient,
-                        bg_gradient=bg_fade_gradient,
-                    )
-                else:
-                    beam_row_scn.add_frame(character.input_symbol, 2, colors=tte.ColorPair())
-                    beam_column_scn.add_frame(character.input_symbol, 2, colors=tte.ColorPair())
-
-                if fg_brighten_gradient or bg_brighten_gradient:
-                    brigthen_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        fg_gradient=fg_brighten_gradient,
-                        bg_gradient=bg_brighten_gradient,
-                    )
-                else:
-                    brigthen_scn.add_frame(character.input_symbol, self.config.final_gradient_frames, colors=tte.ColorPair())
-
-        self.pending_groups = groups
-        random.shuffle(self.pending_groups)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the effect."""
@@ -449,8 +350,8 @@ class Beams(BaseEffect[BeamsConfig]):
 
     @property
     def _config_cls(self) -> type[BeamsConfig]:
-        return BeamsConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[BeamsIterator]:
-        return BeamsIterator
+        pass

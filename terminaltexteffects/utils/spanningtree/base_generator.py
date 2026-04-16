@@ -44,14 +44,7 @@ class SpanningTreeGenerator(ABC):
             list[EffectCharacter]: List of EffectCharacter neighbors.
 
         """
-        neighbors = [neighbor for neighbor in character.neighbors.values() if neighbor]
-        if limit_to_text_boundary:
-            neighbors = [
-                neighbor for neighbor in neighbors if self.terminal.canvas.coord_is_in_text(neighbor.input_coord)
-            ]
-        if unlinked_only:
-            neighbors = [neighbor for neighbor in neighbors if not neighbor.links]
-        return neighbors
+        pass
 
     @abstractmethod
     def step(self) -> None:

@@ -313,10 +313,7 @@ def xterm_to_hex(xterm_color: int) -> str:
         ValueError: The input is not a valid XTerm-256 color code (0-255).
 
     """
-    if xterm_color not in xterm_to_hex_map:
-        msg = f"Invalid XTerm-256 color code: {xterm_color}"
-        raise ValueError(msg)
-    return xterm_to_hex_map[xterm_color].strip("#")
+    pass
 
 
 def is_valid_color(color: int | str) -> bool:
@@ -329,12 +326,4 @@ def is_valid_color(color: int | str) -> bool:
         bool: True if the input is a valid color code
 
     """
-    if isinstance(color, str):
-        if len(color.lstrip("#")) not in [6, 7]:
-            return False
-        try:
-            int(color.strip("#"), 16)
-        except ValueError:
-            return False
-        return True
-    return color in range(256)
+    pass

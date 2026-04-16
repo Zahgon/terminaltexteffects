@@ -81,16 +81,4 @@ class AldousBroder(SpanningTreeGenerator):
             the walk.
 
         """
-        self.linked_char_last_visited = self.char_last_linked = None
-        if not self._unlinked_chars:
-            self.complete = True
-            return
-        next_char = random.choice([n for n in self._current_char.neighbors.values() if n])
-        if not next_char.links:
-            self._current_char._link(next_char)
-            self._unlinked_chars.remove(next_char)
-            self.char_last_linked = next_char
-            self.char_link_order.append(next_char)
-        else:
-            self.linked_char_last_visited = next_char
-        self._current_char = next_char
+        pass

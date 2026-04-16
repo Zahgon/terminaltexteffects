@@ -118,148 +118,7 @@ class SliceIterator(BaseEffectIterator[SliceConfig]):
 
     def build(self) -> None:  # noqa: PLR0915
         """Build the effect."""
-        slice_direction_map = {
-            "vertical": argutils.CharacterGroup.ROW_BOTTOM_TO_TOP,
-            "horizontal": argutils.CharacterGroup.COLUMN_RIGHT_TO_LEFT,
-            "diagonal": argutils.CharacterGroup.DIAGONAL_BOTTOM_LEFT_TO_TOP_RIGHT,
-        }
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-            character.animation.set_appearance(
-                character.input_symbol,
-                self.character_final_color_map[character],
-            )
-        if self.config.slice_direction == "vertical":
-            self.rows = self.terminal.get_characters_grouped(grouping=slice_direction_map[self.config.slice_direction])
-            for row_index, row in enumerate(self.rows):
-                new_row = []
-
-                left_half = [
-                    character
-                    for character in row
-                    if character.input_coord.column <= self.terminal.canvas.text_center_column
-                ]
-                for character in left_half:
-                    character.motion.set_coordinate(Coord(character.input_coord.column, self.terminal.canvas.top + 1))
-                    input_coord_path = character.motion.new_path(
-                        speed=self.config.movement_speed,
-                        ease=self.config.movement_easing,
-                    )
-                    input_coord_path.new_waypoint(character.input_coord)
-                    character.motion.activate_path(input_coord_path)
-                opposite_row = self.rows[-(row_index + 1)]
-                right_half = [c for c in opposite_row if c.input_coord.column > self.terminal.canvas.text_center_column]
-                for character in right_half:
-                    character.motion.set_coordinate(
-                        Coord(character.input_coord.column, self.terminal.canvas.bottom - 1),
-                    )
-                    input_coord_path = character.motion.new_path(
-                        speed=self.config.movement_speed,
-                        ease=self.config.movement_easing,
-                    )
-                    input_coord_path.new_waypoint(character.input_coord)
-                    character.motion.activate_path(input_coord_path)
-                new_row.extend(left_half)
-                new_row.extend(right_half)
-                self.active_characters = self.active_characters.union(new_row)
-        elif self.config.slice_direction == "horizontal":
-            self.config.movement_speed *= 2
-            self.columns = self.terminal.get_characters_grouped(
-                grouping=slice_direction_map[self.config.slice_direction],
-                outer_fill_chars=True,
-                inner_fill_chars=True,
-            )
-            trimmed_columns = []
-            for column in self.columns:
-                new_column = [
-                    character
-                    for character in column
-                    if (
-                        self.terminal.canvas.text_left
-                        <= character.input_coord.column
-                        <= self.terminal.canvas.text_right
-                    )
-                    and (self.terminal.canvas.text_bottom <= character.input_coord.row <= self.terminal.canvas.text_top)
-                ]
-                if new_column:
-                    trimmed_columns.append(new_column)
-            self.columns = trimmed_columns
-            mid_point = self.terminal.canvas.text_center_row
-            for column_index, column in enumerate(self.columns):
-                new_column = []
-                bottom_half = [character for character in column if character.input_coord.row <= mid_point]
-                for character in bottom_half:
-                    character.motion.set_coordinate(Coord(self.terminal.canvas.left - 1, character.input_coord.row))
-                    input_coord_path = character.motion.new_path(
-                        speed=self.config.movement_speed,
-                        ease=self.config.movement_easing,
-                    )
-                    input_coord_path.new_waypoint(character.input_coord)
-                    character.motion.activate_path(input_coord_path)
-                opposite_column = self.columns[-(column_index + 1)]
-                top_half = [c for c in opposite_column if c.input_coord.row > mid_point]
-                for character in top_half:
-                    character.motion.set_coordinate(Coord(self.terminal.canvas.right + 1, character.input_coord.row))
-                    input_coord_path = character.motion.new_path(
-                        speed=self.config.movement_speed,
-                        ease=self.config.movement_easing,
-                    )
-                    input_coord_path.new_waypoint(character.input_coord)
-                    character.motion.activate_path(input_coord_path)
-                new_column.extend(bottom_half)
-                new_column.extend(top_half)
-                self.active_characters = self.active_characters.union(new_column)
-        elif self.config.slice_direction == "diagonal":
-            self.diagonals = self.terminal.get_characters_grouped(
-                grouping=slice_direction_map[self.config.slice_direction],
-            )
-            left = self.diagonals[: len(self.diagonals) // 2]
-            right = self.diagonals[len(self.diagonals) // 2 :]
-            while left or right:
-                new_group = []
-                if left:
-                    left_group = left.pop(0)
-                    origin_coord = Coord(left_group[0].input_coord.column, self.terminal.canvas.bottom - 1)
-                    for character in left_group:
-                        character.motion.set_coordinate(origin_coord)
-                        input_coord_path = character.motion.new_path(
-                            speed=self.config.movement_speed,
-                            ease=self.config.movement_easing,
-                        )
-                        input_coord_path.new_waypoint(character.input_coord)
-                        character.motion.activate_path(input_coord_path)
-                    new_group.extend(left_group)
-                if right:
-                    right_group = right.pop(0)
-                    origin_coord = Coord(right_group[-1].input_coord.column, self.terminal.canvas.top + 1)
-                    for character in right_group:
-                        character.motion.set_coordinate(origin_coord)
-                        input_coord_path = character.motion.new_path(
-                            speed=self.config.movement_speed,
-                            ease=self.config.movement_easing,
-                        )
-                        input_coord_path.new_waypoint(character.input_coord)
-                        character.motion.activate_path(input_coord_path)
-                    new_group.extend(right_group)
-                self.active_characters = self.active_characters.union(new_group)
-        for character in self.active_characters:
-            self.terminal.set_character_visibility(character, is_visible=True)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -280,8 +139,8 @@ class Slice(BaseEffect[SliceConfig]):
 
     @property
     def _config_cls(self) -> type[SliceConfig]:
-        return SliceConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SliceIterator]:
-        return SliceIterator
+        pass

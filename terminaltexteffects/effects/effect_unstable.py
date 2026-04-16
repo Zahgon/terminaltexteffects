@@ -145,154 +145,7 @@ class UnstableIterator(BaseEffectIterator[UnstableConfig]):
 
     def build(self) -> None:  # noqa: PLR0915
         """Build the initial effect state."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                start_fg_color = character.animation.input_fg_color or self.DYNAMIC_NEUTRAL_GRAY
-                start_colors = ColorPair(
-                    fg=start_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-                final_colors = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                start_colors = ColorPair(fg=final_gradient_mapping[character.input_coord])
-                final_colors = start_colors
-            self.character_start_color_map[character] = start_colors
-            self.character_final_color_map[character] = final_colors
-        character_coords = [character.input_coord for character in self.terminal.get_characters()]
-        for character in self.terminal.get_characters():
-            pos = random.randint(0, 3)
-            if pos == 0:
-                col = self.terminal.canvas.left
-                row = self.terminal.canvas.random_row()
-            elif pos == 1:
-                col = self.terminal.canvas.right
-                row = self.terminal.canvas.random_row()
-            elif pos == 2:
-                col = self.terminal.canvas.random_column()
-                row = self.terminal.canvas.bottom
-            else:
-                col = self.terminal.canvas.random_column()
-                row = self.terminal.canvas.top
-            jumbled_coord = character_coords.pop(random.randint(0, len(character_coords) - 1))
-            self.jumbled_coords[character] = jumbled_coord
-            character.motion.set_coordinate(jumbled_coord)
-            explosion_path = character.motion.new_path(
-                path_id="explosion",
-                speed=self.config.explosion_speed,
-                ease=self.config.explosion_ease,
-            )
-            explosion_path.new_waypoint(Coord(col, row))
-            reassembly_path = character.motion.new_path(
-                path_id="reassembly",
-                speed=self.config.reassembly_speed,
-                ease=self.config.reassembly_ease,
-            )
-            reassembly_path.new_waypoint(character.input_coord)
-            rumble_scn = character.animation.new_scene(scene_id="rumble")
-            if self.terminal.config.existing_color_handling == "dynamic":
-                start_fg_color = self.character_start_color_map[character].fg_color or self.DYNAMIC_NEUTRAL_GRAY
-                start_bg_color = self.character_start_color_map[character].bg_color
-                rumble_scn.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    10,
-                    fg_gradient=Gradient(
-                        start_fg_color,
-                        self.config.unstable_color,
-                        steps=12,
-                    ),
-                    bg_gradient=(
-                        Gradient(
-                            start_bg_color,
-                            self.config.unstable_color,
-                            steps=12,
-                        )
-                        if start_bg_color is not None
-                        else None
-                    ),
-                )
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color or self.DYNAMIC_NEUTRAL_GRAY
-                unstable_gradient = Gradient(
-                    final_fg_color,
-                    self.config.unstable_color,
-                    steps=12,
-                )
-                rumble_scn.apply_gradient_to_symbols(character.input_symbol, 10, fg_gradient=unstable_gradient)
-            final_scn = character.animation.new_scene(scene_id="final")
-            if self.terminal.config.existing_color_handling == "dynamic":
-                final_fg_color = self.character_final_color_map[character].fg_color
-                final_bg_color = self.character_final_color_map[character].bg_color
-                if (
-                    final_fg_color is None
-                    and final_bg_color is None
-                ):
-                    final_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        3,
-                        fg_gradient=Gradient(
-                            self.config.unstable_color,
-                            self.DYNAMIC_NEUTRAL_GRAY,
-                            steps=12,
-                        ),
-                    )
-                    final_scn.add_frame(character.input_symbol, 3, colors=ColorPair())
-                else:
-                    final_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        3,
-                        fg_gradient=(
-                            Gradient(
-                                self.config.unstable_color,
-                                final_fg_color,
-                                steps=12,
-                            )
-                            if final_fg_color is not None
-                            else None
-                        ),
-                        bg_gradient=(
-                            Gradient(
-                                self.config.unstable_color,
-                                final_bg_color,
-                                steps=12,
-                            )
-                            if final_bg_color is not None
-                            else None
-                        ),
-                    )
-                    if final_fg_color is None:
-                        final_scn.add_frame(
-                            character.input_symbol,
-                            3,
-                            colors=ColorPair(bg=final_bg_color),
-                        )
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color or self.DYNAMIC_NEUTRAL_GRAY
-                final_color = Gradient(
-                    self.config.unstable_color,
-                    final_fg_color,
-                    steps=12,
-                )
-                final_scn.apply_gradient_to_symbols(character.input_symbol, 3, fg_gradient=final_color)
-            character.animation.activate_scene(rumble_scn)
-            if self.terminal.config.existing_color_handling == "dynamic":
-                character.animation.set_appearance(character.input_symbol, self.character_start_color_map[character])
-            self.terminal.set_character_visibility(character, is_visible=True)
-        self._explosion_hold_time = 30
-        self.phase = "rumble"
-        self._max_rumble_steps = 150
-        self._current_rumble_steps = 0
-        self._rumble_mod_delay = 18
+        pass
 
     def __next__(self) -> str:
         """Return the next from in the effect."""
@@ -377,8 +230,8 @@ class Unstable(BaseEffect[UnstableConfig]):
 
     @property
     def _config_cls(self) -> type[UnstableConfig]:
-        return UnstableConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[UnstableIterator]:
-        return UnstableIterator
+        pass

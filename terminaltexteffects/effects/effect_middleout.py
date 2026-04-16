@@ -157,70 +157,7 @@ class MiddleOutIterator(BaseEffectIterator[MiddleOutConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-            character.motion.set_coordinate(self.terminal.canvas.center)
-            # setup waypoints
-            if self.config.expand_direction == "vertical":
-                column = character.input_coord.column
-                row = self.terminal.canvas.center_row
-            else:
-                column = self.terminal.canvas.center_column
-                row = character.input_coord.row
-            center_path = character.motion.new_path(
-                speed=self.config.center_movement_speed,
-                ease=self.config.center_easing,
-            )
-            center_path.new_waypoint(Coord(column, row))
-            full_path = character.motion.new_path(
-                path_id="full",
-                speed=self.config.full_movement_speed,
-                ease=self.config.full_easing,
-            )
-            full_path.new_waypoint(character.input_coord, waypoint_id="full")
-
-            # setup scenes
-            full_scene = character.animation.new_scene(scene_id="full")
-            final_fg_color = self.character_final_color_map[character].fg_color
-            final_bg_color = self.character_final_color_map[character].bg_color
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_gradient = Gradient(self.config.starting_color, final_fg_color, steps=10) if final_fg_color else None
-                bg_gradient = Gradient(self.config.starting_color, final_bg_color, steps=10) if final_bg_color else None
-                if fg_gradient or bg_gradient:
-                    full_scene.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        6,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    full_scene.add_frame(character.input_symbol, 6, colors=ColorPair())
-            else:
-                assert final_fg_color is not None
-                full_gradient = Gradient(self.config.starting_color, final_fg_color, steps=10)
-                full_scene.apply_gradient_to_symbols(character.input_symbol, 6, fg_gradient=full_gradient)
-
-            # initialize character state
-            character.motion.activate_path(center_path)
-            character.animation.set_appearance(character.input_symbol, ColorPair(fg=self.config.starting_color))
-            self.terminal.set_character_visibility(character, is_visible=True)
-            self.active_characters.add(character)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -247,8 +184,8 @@ class MiddleOut(BaseEffect[MiddleOutConfig]):
 
     @property
     def _config_cls(self) -> type[MiddleOutConfig]:
-        return MiddleOutConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[MiddleOutIterator]:
-        return MiddleOutIterator
+        pass

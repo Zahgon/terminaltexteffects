@@ -169,115 +169,7 @@ class SlideIterator(BaseEffectIterator[SlideConfig]):
 
     def build(self) -> None:  # noqa: PLR0915
         """Build the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-
-        groups: list[list[EffectCharacter]] = []
-        if self.config.grouping == "row":
-            groups = self.terminal.get_characters_grouped(argutils.CharacterGroup.ROW_TOP_TO_BOTTOM)
-        elif self.config.grouping == "column":
-            groups = self.terminal.get_characters_grouped(argutils.CharacterGroup.COLUMN_LEFT_TO_RIGHT)
-        elif self.config.grouping == "diagonal":
-            groups = self.terminal.get_characters_grouped(
-                argutils.CharacterGroup.DIAGONAL_TOP_LEFT_TO_BOTTOM_RIGHT,
-            )
-        for group in groups:
-            for character in group:
-                input_path = character.motion.new_path(
-                    path_id="input_path",
-                    speed=self.config.movement_speed,
-                    ease=self.config.movement_easing,
-                )
-                input_path.new_waypoint(character.input_coord)
-
-        for group_index, group in enumerate(groups):
-            if self.config.grouping == "row":
-                if self.config.merge and group_index % 2 == 0:
-                    starting_column = self.terminal.canvas.right + 1
-                else:
-                    groups[group_index] = groups[group_index][::-1]
-                    starting_column = self.terminal.canvas.left - 1
-                if self.config.reverse_direction and not self.config.merge:
-                    groups[group_index] = groups[group_index][::-1]
-                    starting_column = self.terminal.canvas.right + 1
-                for character in groups[group_index]:
-                    character.motion.set_coordinate(geometry.Coord(starting_column, character.input_coord.row))
-            elif self.config.grouping == "column":
-                if self.config.merge and group_index % 2 == 0:
-                    starting_row = self.terminal.canvas.bottom - 1
-                else:
-                    groups[group_index] = groups[group_index][::-1]
-                    starting_row = self.terminal.canvas.top + 1
-                if self.config.reverse_direction and not self.config.merge:
-                    groups[group_index] = groups[group_index][::-1]
-                    starting_row = self.terminal.canvas.bottom - 1
-                for character in groups[group_index]:
-                    character.motion.set_coordinate(geometry.Coord(character.input_coord.column, starting_row))
-            if self.config.grouping == "diagonal":
-                distance_from_outside_bottom = group[-1].input_coord.row - (self.terminal.canvas.bottom - 1)
-                starting_coord = geometry.Coord(
-                    group[-1].input_coord.column - distance_from_outside_bottom,
-                    group[-1].input_coord.row - distance_from_outside_bottom,
-                )
-                if self.config.merge and group_index % 2 == 0:
-                    groups[group_index] = groups[group_index][::-1]
-                    distance_from_outside = (self.terminal.canvas.top + 1) - group[0].input_coord.row
-                    starting_coord = geometry.Coord(
-                        group[0].input_coord.column + distance_from_outside,
-                        group[0].input_coord.row + distance_from_outside,
-                    )
-                if self.config.reverse_direction and not self.config.merge:
-                    groups[group_index] = groups[group_index][::-1]
-                    distance_from_outside = (self.terminal.canvas.top + 1) - group[0].input_coord.row
-                    starting_coord = geometry.Coord(
-                        group[0].input_coord.column + distance_from_outside,
-                        group[0].input_coord.row + distance_from_outside,
-                    )
-
-                for character in groups[group_index]:
-                    character.motion.set_coordinate(starting_coord)
-            for character in group:
-                gradient_scn = character.animation.new_scene()
-                if self.terminal.config.existing_color_handling == "dynamic":
-                    gradient_scn.add_frame(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        colors=self.character_final_color_map[character],
-                    )
-                else:
-                    final_fg_color = self.character_final_color_map[character].fg_color
-                    assert final_fg_color is not None
-                    char_gradient = Gradient(
-                        self.config.final_gradient_stops[0],
-                        final_fg_color,
-                        steps=10,
-                    )
-                    gradient_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        fg_gradient=char_gradient,
-                    )
-                character.animation.activate_scene(gradient_scn)
-
-        self.pending_groups = groups
-        self._active_groups: list[list[EffectCharacter]] = []
-        self._current_gap = 0
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -310,8 +202,8 @@ class Slide(BaseEffect[SlideConfig]):
 
     @property
     def _config_cls(self) -> type[SlideConfig]:
-        return SlideConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SlideIterator]:
-        return SlideIterator
+        pass

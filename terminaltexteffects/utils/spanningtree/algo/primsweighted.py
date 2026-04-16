@@ -107,12 +107,7 @@ class PrimsWeighted(SpanningTreeGenerator):
             char (EffectCharacter): Character for which weighted links are added.
 
         """
-        self.neighbors_last_added.clear()
-        for neighbor in self.get_neighbors(char, limit_to_text_boundary=self.limit_to_text_boundary):
-            self.neighbors_last_added.append(neighbor)
-            self._pending_weighted_links[self._char_weights[neighbor]].append(
-                WeightedLink(char, neighbor, self._char_weights[neighbor]),
-            )
+        pass
 
     def get_lowest_weight_link(self) -> WeightedLink | None:
         """Get the weighted link with the lowest weight.
@@ -124,15 +119,7 @@ class PrimsWeighted(SpanningTreeGenerator):
             WeightedLink | None: The weighted link with the lowest weight, or None if no links are available.
 
         """
-        while self._pending_weighted_links:
-            lowest_weight = min(self._pending_weighted_links)
-            links_at_weight = self._pending_weighted_links[lowest_weight]
-            link = links_at_weight.pop(random.randrange(len(links_at_weight)))
-            if not links_at_weight:
-                self._pending_weighted_links.pop(lowest_weight)
-            if not link.char_b.links:
-                return link
-        return None
+        pass
 
     def step(self) -> None:
         """Advance the tree generation by one step.
@@ -152,17 +139,4 @@ class PrimsWeighted(SpanningTreeGenerator):
             `neighbors_last_added`.
 
         """
-        if self._pending_weighted_links:
-            next_link = self.get_lowest_weight_link()
-            if next_link is None:
-                self.complete = True
-                return
-            next_link.char_a._link(next_link.char_b)
-            self.char_last_linked = next_link.char_b
-            self.char_link_order.append(next_link.char_b)
-            self.add_weighted_links(next_link.char_b)
-        else:
-            self.complete = True
-            self.char_last_linked = None
-            self.neighbors_last_added.clear()
-            return
+        pass

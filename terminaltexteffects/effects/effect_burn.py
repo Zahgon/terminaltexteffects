@@ -134,27 +134,7 @@ class BurnIterator(BaseEffectIterator[BurnConfig]):
         self.build()
 
     def _make_smoke(self) -> deque[EffectCharacter]:
-        smoke_particles: deque[EffectCharacter] = deque()
-        for _ in range(2000):
-            new_char = self.terminal.add_character(random.choice((".", ",", "'", "`", "#", "*")), Coord(0, 0))
-
-            smoke_scn = new_char.animation.new_scene(scene_id="smoke")
-            for color in Gradient(Color("#504F4F"), Color("#C7C7C7"), steps=9):
-                smoke_scn.add_frame(
-                    new_char.input_symbol,
-                    10,
-                    colors=ColorPair(fg=color),
-                )
-
-            new_char.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                smoke_scn,
-                EventHandler.Action.CALLBACK,
-                EventHandler.Callback(lambda c: self.terminal.set_character_visibility(c, is_visible=False)),
-            )
-            new_char.layer = 2
-            smoke_particles.append(new_char)
-        return smoke_particles
+        pass
 
     def _emit_smoke(self, origin: Coord, smoke_chance: float) -> None:
         """Emit sparks from the laser beam.
@@ -167,100 +147,11 @@ class BurnIterator(BaseEffectIterator[BurnConfig]):
             smoke_chance (float): Chance a character will emit smoke.
 
         """
-        if random.random() > smoke_chance:
-            return
-        next_particle = self.smoke_particles[-1]
-        self.smoke_particles.rotate(1)
-        next_particle.motion.set_coordinate(origin)
-        if next_particle.animation.active_scene:
-            next_particle.animation.active_scene.reset_scene()
-        self.terminal.set_character_visibility(next_particle, is_visible=True)
-        smoke_path = next_particle.motion.new_path(speed=0.5)
-        rise_target_coord = Coord(
-            random.randint(origin.column - 4, origin.column + 4),
-            self.terminal.canvas.top + 1,
-        )
-        smoke_path.new_waypoint(
-            rise_target_coord,
-        )
-        next_particle.motion.activate_path(smoke_path)
-        next_particle.animation.activate_scene("smoke")
-        self.pending_smoke.add(next_particle)
+        pass
 
     def build(self) -> None:
         """Build the Burn effect."""
-        burn_char_order = [
-            "'",
-            ".",
-            "▖",
-            "▙",
-            "█",
-            "▜",
-            "▀",
-            "▝",
-            ".",
-        ]
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            self.character_final_color_map[character] = final_gradient_mapping[character.input_coord]
-        fire_gradient = Gradient(*self.config.burn_colors, steps=10)
-
-        while not self.algo.complete:
-            self.algo.step()
-
-        for char in self.terminal.get_characters():
-            self.terminal.set_character_visibility(char, is_visible=True)
-            char.animation.set_appearance(
-                char.input_symbol,
-                colors=ColorPair(fg=self.config.starting_color),
-            )
-            burn_scn = char.animation.new_scene(scene_id="burn")
-            burn_scn.apply_gradient_to_symbols(burn_char_order, 4, fg_gradient=fire_gradient)
-            final_color_scn = char.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_gradient = (
-                    Gradient(fire_gradient.spectrum[-1], char.animation.input_fg_color, steps=8)
-                    if char.animation.input_fg_color
-                    else None
-                )
-                bg_gradient = (
-                    Gradient(fire_gradient.spectrum[-1], char.animation.input_bg_color, steps=8)
-                    if char.animation.input_bg_color
-                    else None
-                )
-                if fg_gradient or bg_gradient:
-                    final_color_scn.apply_gradient_to_symbols(
-                        char.input_symbol,
-                        4,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    final_color_scn.add_frame(char.input_symbol, 4, colors=ColorPair())
-            else:
-                for color in Gradient(fire_gradient.spectrum[-1], self.character_final_color_map[char], steps=8):
-                    final_color_scn.add_frame(char.input_symbol, 4, colors=ColorPair(fg=color))
-            char.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                burn_scn,
-                EventHandler.Action.ACTIVATE_SCENE,
-                final_color_scn,
-            )
-            char.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                burn_scn,
-                EventHandler.Action.CALLBACK,
-                EventHandler.Callback(lambda c: self._emit_smoke(c.input_coord, self.config.smoke_chance)),
-            )
-
-            self.pending_chars.append(char)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -291,8 +182,8 @@ class Burn(BaseEffect[BurnConfig]):
 
     @property
     def _config_cls(self) -> type[BurnConfig]:
-        return BurnConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[BurnIterator]:
-        return BurnIterator
+        pass

@@ -41,24 +41,7 @@ def parse_ansi_color_sequence(sequence: str) -> int | str:
         int | str: 8-bit color int or 24-bit color str
 
     """
-    # Remove escape characters
-    sequence = re.sub(r"(\033\[|\x1b\[)", "", sequence).strip("m")
-    # detect 24-bit colors
-    if re.match(r"^(38;2|48;2)", sequence):
-        sequence = re.sub(r"^(38;2;|48;2;)", "", sequence)
-        colors = []
-        for color in sequence.split(";"):
-            if color:
-                colors.append(int(color))
-            else:
-                colors.append(0)  # default to 0 if no value in field (e.g. 38;2;;0m)
-        return "".join(f"{color:02X}" for color in colors)
-    # detect 8-bit colors
-    if re.match(r"^(38;5|48;5)", sequence):
-        sequence = re.sub(r"^(38;5;|48;5;)", "", sequence)
-        return int(sequence)
-    msg = "Invalid ANSI color sequence"
-    raise ValueError(msg)
+    pass
 
 
 def dec_save_cursor_position() -> str:
@@ -124,7 +107,7 @@ def move_cursor_to_column(x: int) -> str:
         str: ANSI escape code
 
     """
-    return f"\033[{x}G"
+    pass
 
 
 def reset_all() -> str:
@@ -134,7 +117,7 @@ def reset_all() -> str:
         str: ANSI escape code
 
     """
-    return "\033[0m"
+    pass
 
 
 def apply_bold() -> str:
@@ -144,7 +127,7 @@ def apply_bold() -> str:
         str: ANSI escape code
 
     """
-    return "\033[1m"
+    pass
 
 
 def apply_dim() -> str:
@@ -154,7 +137,7 @@ def apply_dim() -> str:
         str: ANSI escape code
 
     """
-    return "\033[2m"
+    pass
 
 
 def apply_italic() -> str:
@@ -164,7 +147,7 @@ def apply_italic() -> str:
         str: ANSI escape code
 
     """
-    return "\033[3m"
+    pass
 
 
 def apply_underline() -> str:
@@ -174,7 +157,7 @@ def apply_underline() -> str:
         str: ANSI escape code
 
     """
-    return "\033[4m"
+    pass
 
 
 def apply_blink() -> str:
@@ -184,7 +167,7 @@ def apply_blink() -> str:
         str: ANSI escape code
 
     """
-    return "\033[5m"
+    pass
 
 
 def apply_reverse() -> str:
@@ -194,7 +177,7 @@ def apply_reverse() -> str:
         str: ANSI escape code
 
     """
-    return "\033[7m"
+    pass
 
 
 def apply_hidden() -> str:
@@ -204,7 +187,7 @@ def apply_hidden() -> str:
         str: ANSI escape code
 
     """
-    return "\033[8m"
+    pass
 
 
 def apply_strikethrough() -> str:
@@ -214,4 +197,4 @@ def apply_strikethrough() -> str:
         str: ANSI escape code
 
     """
-    return "\033[9m"
+    pass

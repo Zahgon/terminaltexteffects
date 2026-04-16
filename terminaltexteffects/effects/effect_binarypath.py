@@ -141,16 +141,13 @@ class BinaryPathIterator(BaseEffectIterator[BinaryPathConfig]):
             self.is_active = False
 
         def _travel_complete(self) -> bool:
-            return all(bin_char.motion.current_coord == self.input_coord for bin_char in self.binary_characters)
+            pass
 
         def _deactivate(self) -> None:
-            for bin_char in self.binary_characters:
-                self.terminal.set_character_visibility(bin_char, is_visible=False)
-            self.is_active = False
+            pass
 
         def _activate_source_character(self) -> None:
-            self.terminal.set_character_visibility(self.character, is_visible=True)
-            self.character.animation.activate_scene("collapse_scn")
+            pass
 
     def __init__(self, effect: BinaryPath) -> None:
         """Initialize the BinaryPath effect iterator.
@@ -175,139 +172,7 @@ class BinaryPathIterator(BaseEffectIterator[BinaryPathConfig]):
 
     def build(self) -> None:  # noqa: PLR0915
         """Build the BinaryPath effect."""
-        final_gradient = tte.Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = tte.ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-
-        for character in self.terminal.get_characters():
-            bin_rep = BinaryPathIterator._BinaryRepresentation(character, self.terminal)
-            for binary_char in bin_rep.binary_string:
-                bin_rep.binary_characters.append(self.terminal.add_character(binary_char, tte.Coord(0, 0)))
-                bin_rep.pending_binary_characters.append(bin_rep.binary_characters[-1])
-            self.pending_binary_representations.append(bin_rep)
-
-        for bin_rep in self.pending_binary_representations:
-            path_coords: list[tte.Coord] = []
-            starting_coord = self.terminal.canvas.random_coord(outside_scope=True)
-            path_coords.append(starting_coord)
-            last_orientation = random.choice(("col", "row"))
-            next_coord = starting_coord  # will be rebound in the loop
-            while path_coords[-1] != bin_rep.character.input_coord:
-                last_coord = path_coords[-1]
-                if last_coord.column > bin_rep.character.input_coord.column:
-                    column_direction = -1
-                elif last_coord.column == bin_rep.character.input_coord.column:
-                    column_direction = 0
-                else:
-                    column_direction = 1
-                if last_coord.row > bin_rep.character.input_coord.row:
-                    row_direction = -1
-                elif last_coord.row == bin_rep.character.input_coord.row:
-                    row_direction = 0
-                else:
-                    row_direction = 1
-                max_column_distance = abs(last_coord.column - bin_rep.character.input_coord.column)
-                max_row_distance = abs(last_coord.row - bin_rep.character.input_coord.row)
-                if last_orientation == "col" and max_row_distance > 0:
-                    next_coord = tte.Coord(
-                        last_coord.column,
-                        last_coord.row
-                        + (
-                            random.randint(1, min(max_row_distance, max(10, int(self.terminal.canvas.right * 0.2))))
-                            * row_direction
-                        ),
-                    )
-                    last_orientation = "row"
-                elif last_orientation == "row" and max_column_distance > 0:
-                    next_coord = tte.Coord(
-                        last_coord.column + (random.randint(1, min(max_column_distance, 4)) * column_direction),
-                        last_coord.row,
-                    )
-                    last_orientation = "col"
-                else:
-                    next_coord = bin_rep.character.input_coord
-
-                path_coords.append(next_coord)
-
-            path_coords.append(next_coord)
-            final_coord = bin_rep.character.input_coord
-            path_coords.append(final_coord)
-            for bin_effectchar in bin_rep.binary_characters:
-                bin_effectchar.motion.set_coordinate(path_coords[0])
-                digital_path = bin_effectchar.motion.new_path(speed=self.config.movement_speed)
-                for coord in path_coords:
-                    digital_path.new_waypoint(coord)
-                bin_effectchar.motion.activate_path(digital_path)
-                bin_effectchar.layer = 1
-                color_scn = bin_effectchar.animation.new_scene()
-                color_scn.add_frame(
-                    bin_effectchar.animation.current_character_visual.symbol,
-                    1,
-                    colors=tte.ColorPair(fg=random.choice(self.config.binary_colors)),
-                )
-                bin_effectchar.animation.activate_scene(color_scn)
-
-        for character in self.terminal.get_characters():
-            collapse_scn = character.animation.new_scene(ease=tte.easing.in_quad, scene_id="collapse_scn")
-            final_fg_color = self.character_final_color_map[character].fg_color
-            final_bg_color = self.character_final_color_map[character].bg_color
-            dim_fg_color = (
-                character.animation.adjust_color_brightness(final_fg_color, 0.5)
-                if final_fg_color
-                else None
-            )
-            dim_bg_color = (
-                character.animation.adjust_color_brightness(final_bg_color, 0.5)
-                if final_bg_color
-                else None
-            )
-            collapse_fg_gradient = tte.Gradient(tte.Color("#ffffff"), dim_fg_color, steps=7) if dim_fg_color else None
-            collapse_bg_gradient = tte.Gradient(tte.Color("#ffffff"), dim_bg_color, steps=7) if dim_bg_color else None
-            if collapse_fg_gradient or collapse_bg_gradient:
-                collapse_scn.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    3,
-                    fg_gradient=collapse_fg_gradient,
-                    bg_gradient=collapse_bg_gradient,
-                )
-            else:
-                collapse_scn.add_frame(character.input_symbol, 3, colors=tte.ColorPair())
-
-            brighten_scn = character.animation.new_scene(scene_id="brighten_scn")
-            brighten_fg_gradient = (
-                tte.Gradient(dim_fg_color, cast("tte.Color", final_fg_color), steps=10) if dim_fg_color else None
-            )
-            brighten_bg_gradient = (
-                tte.Gradient(dim_bg_color, cast("tte.Color", final_bg_color), steps=10) if dim_bg_color else None
-            )
-            if brighten_fg_gradient or brighten_bg_gradient:
-                brighten_scn.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    2,
-                    fg_gradient=brighten_fg_gradient,
-                    bg_gradient=brighten_bg_gradient,
-                )
-            else:
-                brighten_scn.add_frame(character.input_symbol, 2, colors=tte.ColorPair())
-        self.max_active_binary_groups = max(
-            1,
-            int(self.config.active_binary_groups * len(self.pending_binary_representations)),
-        )
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the effect."""
@@ -373,8 +238,8 @@ class BinaryPath(BaseEffect):
 
     @property
     def _config_cls(self) -> type[BinaryPathConfig]:
-        return BinaryPathConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[BinaryPathIterator]:
-        return BinaryPathIterator
+        pass

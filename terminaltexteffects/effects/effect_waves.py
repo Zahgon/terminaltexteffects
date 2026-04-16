@@ -200,94 +200,7 @@ class WavesIterator(BaseEffectIterator[WavesConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        wave_gradient = Gradient(*self.config.wave_gradient_stops, steps=self.config.wave_gradient_steps)
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-            wave_scn = character.animation.new_scene()
-            wave_scn.ease = self.config.wave_easing
-            for _ in range(self.config.wave_count):
-                wave_scn.apply_gradient_to_symbols(
-                    self.config.wave_symbols,
-                    duration=self.config.wave_length,
-                    fg_gradient=wave_gradient,
-                )
-            final_scn = character.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                final_colors = self.character_final_color_map[character]
-                if final_colors.fg_color is None and final_colors.bg_color is None:
-                    final_scn.add_frame(character.input_symbol, 10, colors=ColorPair())
-                else:
-                    final_fg_color = final_colors.fg_color
-                    final_bg_color = final_colors.bg_color
-                    final_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        duration=10,
-                        fg_gradient=(
-                            Gradient(
-                                wave_gradient.spectrum[-1],
-                                final_fg_color,
-                                steps=self.config.final_gradient_steps,
-                            )
-                            if final_fg_color is not None
-                            else None
-                        ),
-                        bg_gradient=(
-                            Gradient(
-                                wave_gradient.spectrum[-1],
-                                final_bg_color,
-                                steps=self.config.final_gradient_steps,
-                            )
-                            if final_bg_color is not None
-                            else None
-                        ),
-                    )
-                    if final_fg_color is None:
-                        final_scn.add_frame(character.input_symbol, 10, colors=ColorPair(bg=final_bg_color))
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color
-                assert final_fg_color is not None
-                for step in Gradient(
-                    wave_gradient.spectrum[-1],
-                    final_fg_color,
-                    steps=self.config.final_gradient_steps,
-                ):
-                    final_scn.add_frame(character.input_symbol, 10, colors=ColorPair(fg=step))
-            character.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                wave_scn,
-                EventHandler.Action.ACTIVATE_SCENE,
-                final_scn,
-            )
-            character.animation.activate_scene(wave_scn)
-            if self.terminal.config.existing_color_handling == "dynamic":
-                character.animation.set_appearance(character.input_symbol, self.character_final_color_map[character])
-        grouping_map = {
-            "column_left_to_right": argutils.CharacterGroup.COLUMN_LEFT_TO_RIGHT,
-            "column_right_to_left": argutils.CharacterGroup.COLUMN_RIGHT_TO_LEFT,
-            "row_top_to_bottom": argutils.CharacterGroup.ROW_TOP_TO_BOTTOM,
-            "row_bottom_to_top": argutils.CharacterGroup.ROW_BOTTOM_TO_TOP,
-            "center_to_outside": argutils.CharacterGroup.CENTER_TO_OUTSIDE,
-            "outside_to_center": argutils.CharacterGroup.OUTSIDE_TO_CENTER,
-        }
-
-        for column in self.terminal.get_characters_grouped(grouping=grouping_map[self.config.wave_direction]):
-            self.pending_columns.append(column)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -313,8 +226,8 @@ class Waves(BaseEffect[WavesConfig]):
 
     @property
     def _config_cls(self) -> type[WavesConfig]:
-        return WavesConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[WavesIterator]:
-        return WavesIterator
+        pass

@@ -135,7 +135,7 @@ class RainConfig(BaseConfig):
     @classmethod
     def get_effect_class(cls) -> type[Rain]:
         """Get the effect class associated with this configuration."""
-        return Rain
+        pass
 
 
 class RainIterator(BaseEffectIterator[RainConfig]):
@@ -156,70 +156,7 @@ class RainIterator(BaseEffectIterator[RainConfig]):
 
     def build(self) -> None:
         """Build the rain effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-
-        for character in self.terminal.get_characters():
-            raindrop_color = random.choice(self.config.rain_colors)
-            rain_scn = character.animation.new_scene()
-            rain_scn.add_frame(random.choice(self.config.rain_symbols), 1, colors=ColorPair(fg=raindrop_color))
-            fade_scn = character.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                final_fg_color = self.character_final_color_map[character].fg_color
-                final_bg_color = self.character_final_color_map[character].bg_color
-                fg_gradient = Gradient(raindrop_color, final_fg_color, steps=7) if final_fg_color else None
-                bg_gradient = Gradient(raindrop_color, final_bg_color, steps=7) if final_bg_color else None
-                if fg_gradient or bg_gradient:
-                    fade_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        3,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    fade_scn.add_frame(character.input_symbol, 3, colors=ColorPair())
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color
-                assert final_fg_color is not None
-                raindrop_gradient = Gradient(raindrop_color, final_fg_color, steps=7)
-                fade_scn.apply_gradient_to_symbols(character.input_symbol, 3, fg_gradient=raindrop_gradient)
-            character.animation.activate_scene(rain_scn)
-            character.motion.set_coordinate(Coord(character.input_coord.column, self.terminal.canvas.top))
-            input_path = character.motion.new_path(
-                speed=random.uniform(self.config.movement_speed[0], self.config.movement_speed[1]),
-                ease=self.config.movement_easing,
-            )
-            input_path.new_waypoint(character.input_coord)
-
-            character.event_handler.register_event(
-                character.event_handler.Event.PATH_COMPLETE,
-                input_path,
-                character.event_handler.Action.ACTIVATE_SCENE,
-                fade_scn,
-            )
-            character.motion.activate_path(input_path)
-            self.pending_chars.append(character)
-        for character in sorted(self.pending_chars, key=lambda c: c.input_coord.row):
-            if character.input_coord.row not in self.group_by_row:
-                self.group_by_row[character.input_coord.row] = []
-            self.group_by_row[character.input_coord.row].append(character)
-        self.pending_chars.clear()
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -251,8 +188,8 @@ class Rain(BaseEffect[RainConfig]):
 
     @property
     def _config_cls(self) -> type[RainConfig]:
-        return RainConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[RainIterator]:
-        return RainIterator
+        pass

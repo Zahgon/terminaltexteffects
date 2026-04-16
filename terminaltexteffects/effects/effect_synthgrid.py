@@ -240,14 +240,7 @@ class GridLine:
 
     def collapse(self) -> None:
         """Collapse the line."""
-        count = 3 if self.direction == "horizontal" else 1
-        if not self.collapsed_characters:
-            self.extended_characters = self.extended_characters[::-1]
-        for _ in range(count):
-            if self.extended_characters:
-                next_char = self.extended_characters.pop(0)
-                self.terminal.set_character_visibility(next_char, is_visible=False)
-                self.collapsed_characters.append(next_char)
+        pass
 
     def is_extended(self) -> bool:
         """Check if the line is extended.
@@ -256,7 +249,7 @@ class GridLine:
             bool: True if the line is extended, False otherwise.
 
         """
-        return not self.collapsed_characters
+        pass
 
     def is_collapsed(self) -> bool:
         """Check if the line is collapsed.
@@ -265,7 +258,7 @@ class GridLine:
             bool: True if the line is collapsed, False otherwise.
 
         """
-        return not self.extended_characters
+        pass
 
 
 class SynthGridIterator(BaseEffectIterator[SynthGridConfig]):
@@ -295,178 +288,15 @@ class SynthGridIterator(BaseEffectIterator[SynthGridConfig]):
             int: The gap that is closest to 20% of the dimension length.
 
         """
-        dimension = dimension - 2
-        if dimension <= 0:
-            return 0
-        potential_gaps: list[int] = [i for i in range(dimension, 4, -1) if dimension % i <= 1]
-        if not potential_gaps:
-            return 4
-        return min(potential_gaps, key=lambda x: abs(x - dimension // 5))
+        pass
 
     def build(self) -> None:  # noqa: PLR0915
         """Build the initial state of the effect."""
-        grid_gradient = Gradient(*self.config.grid_gradient_stops, steps=self.config.grid_gradient_steps)
-        grid_gradient_mapping = grid_gradient.build_coordinate_color_mapping(
-            1,
-            self.terminal.canvas.top,
-            1,
-            self.terminal.canvas.right,
-            self.config.grid_gradient_direction,
-        )
-        text_gradient = Gradient(*self.config.text_gradient_stops, steps=self.config.text_gradient_steps)
-        text_gradient_mapping = text_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.text_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            elif character.input_symbol != " ":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=text_gradient_mapping[character.input_coord],
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair()
-
-        self.grid_lines.append(
-            GridLine(
-                self.terminal,
-                self.config,
-                Coord(self.terminal.canvas.left, self.terminal.canvas.bottom),
-                "horizontal",
-                grid_gradient_mapping,
-            ),
-        )
-        self.grid_lines.append(
-            GridLine(
-                self.terminal,
-                self.config,
-                Coord(self.terminal.canvas.left, self.terminal.canvas.top),
-                "horizontal",
-                grid_gradient_mapping,
-            ),
-        )
-        self.grid_lines.append(
-            GridLine(
-                self.terminal,
-                self.config,
-                Coord(self.terminal.canvas.left, self.terminal.canvas.bottom),
-                "vertical",
-                grid_gradient_mapping,
-            ),
-        )
-        self.grid_lines.append(
-            GridLine(
-                self.terminal,
-                self.config,
-                Coord(self.terminal.canvas.right, self.terminal.canvas.bottom),
-                "vertical",
-                grid_gradient_mapping,
-            ),
-        )
-        column_indexes: list[int] = []
-        row_indexes: list[int] = []
-        if self.terminal.canvas.top > 2 * self.terminal.canvas.right:
-            row_gap = self.find_even_gap(self.terminal.canvas.top) + 1
-            column_gap = row_gap * 2
-        else:
-            column_gap = self.find_even_gap(self.terminal.canvas.right) + 1
-            row_gap = column_gap // 2
-
-        for row_index in range(self.terminal.canvas.bottom + row_gap, self.terminal.canvas.top, max(row_gap, 1)):
-            if self.terminal.canvas.top - row_index < 2:
-                continue
-            row_indexes.append(row_index)
-            self.grid_lines.append(
-                GridLine(
-                    self.terminal,
-                    self.config,
-                    Coord(self.terminal.canvas.left, row_index),
-                    "horizontal",
-                    grid_gradient_mapping,
-                ),
-            )
-        for column_index in range(
-            self.terminal.canvas.left + column_gap,
-            self.terminal.canvas.right,
-            max(column_gap, 1),
-        ):
-            if self.terminal.canvas.right - column_index < 2:
-                continue
-            column_indexes.append(column_index)
-            self.grid_lines.append(
-                GridLine(
-                    self.terminal,
-                    self.config,
-                    Coord(column_index, self.terminal.canvas.bottom),
-                    "vertical",
-                    grid_gradient_mapping,
-                ),
-            )
-        row_indexes.append(self.terminal.canvas.top + 1)
-        column_indexes.append(self.terminal.canvas.right + 1)
-        prev_row_index = 1
-        for row_index in row_indexes:
-            prev_column_index = 1
-            for column_index in column_indexes:
-                coords_in_block: list[Coord] = []
-                if row_index == self.terminal.canvas.top:  # make sure the top row is included
-                    row_index += 1  # noqa: PLW2901
-                for row in range(prev_row_index, row_index):
-                    for column in range(prev_column_index, column_index):
-                        coords_in_block.append(Coord(column, row))  # noqa: PERF401
-                characters_in_block: list[EffectCharacter] = [
-                    self.terminal.character_by_input_coord[coord]
-                    for coord in coords_in_block
-                    if coord in self.terminal.character_by_input_coord
-                ]
-                if characters_in_block:
-                    self.pending_groups.append((len(self.pending_groups), characters_in_block))
-                prev_column_index = column_index
-            prev_row_index = row_index
-        for group_number, group in self.pending_groups:
-            self.group_tracker[group_number] = 0
-            for character in group:
-                dissolve_scn = character.animation.new_scene()
-                for _ in range(random.randint(15, 30)):
-                    dissolve_scn.add_frame(
-                        random.choice(self.config.text_generation_symbols),
-                        2,
-                        colors=ColorPair(fg=random.choice(text_gradient.spectrum)),
-                    )
-                if character.input_symbol == " ":
-                    dissolve_scn.add_frame(character.input_symbol, 1)
-                else:
-                    dissolve_scn.add_frame(
-                        character.input_symbol,
-                        1,
-                        colors=self.character_final_color_map[character],
-                    )
-                character.animation.activate_scene(dissolve_scn)
-                character.event_handler.register_event(
-                    EventHandler.Event.SCENE_COMPLETE,
-                    dissolve_scn,
-                    EventHandler.Action.CALLBACK,
-                    EventHandler.Callback(self.update_group_tracker, group_number),
-                )
-        random.shuffle(self.pending_groups)
-        self._phase = "grid_expand"
-        self._total_group_count = len(self.pending_groups)
-        if not self._total_group_count:
-            for character in self.terminal.get_characters():
-                self.terminal.set_character_visibility(character, is_visible=True)
-                self.active_characters.add(character)
-        self._active_groups: int = 0
+        pass
 
     def update_group_tracker(self, _: EffectCharacter, *args) -> None:  # noqa: ANN002
         """Update the group tracker."""
-        self.group_tracker[args[0]] -= 1
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -517,8 +347,8 @@ class SynthGrid(BaseEffect[SynthGridConfig]):
 
     @property
     def _config_cls(self) -> type[SynthGridConfig]:
-        return SynthGridConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SynthGridIterator]:
-        return SynthGridIterator
+        pass

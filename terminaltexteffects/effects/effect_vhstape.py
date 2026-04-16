@@ -198,126 +198,15 @@ class VHSTapeIterator(BaseEffectIterator[VHSTapeConfig]):
 
         def build_line_effects(self) -> None:
             """Build the effects for the line of characters."""
-            glitch_line_colors = self.args.glitch_line_colors
-            snow_chars = ["#", "*", ".", ":"]
-            noise_colors = self.args.noise_colors
-            offset = random.randint(4, 25)
-            direction = random.choice((-1, 1))
-            hold_time = random.randint(1, 50)
-            for character in self.characters:
-                # make glitch and restore waypoints
-                glitch_path = character.motion.new_path(path_id="glitch", speed=2, hold_time=hold_time)
-                glitch_path.new_waypoint(
-                    Coord(character.input_coord.column + (offset * direction), character.input_coord.row),
-                    waypoint_id="glitch",
-                )
-                restore_path = character.motion.new_path(path_id="restore", speed=2)
-                restore_path.new_waypoint(character.input_coord, waypoint_id="restore")
-                # make glitch wave waypoints
-                glitch_wave_mid_path = character.motion.new_path(path_id="glitch_wave_mid", speed=2)
-                glitch_wave_mid_path.new_waypoint(
-                    Coord(character.input_coord.column + 8, character.input_coord.row),
-                    waypoint_id="glitch_wave_mid",
-                )
-                glitch_wave_end_path = character.motion.new_path(path_id="glitch_wave_end", speed=2)
-                glitch_wave_end_path.new_waypoint(
-                    Coord(character.input_coord.column + 14, character.input_coord.row),
-                    waypoint_id="glitch_wave_end",
-                )
-
-                # make glitch scenes
-                base_scn = character.animation.new_scene(scene_id="base")
-                base_scn.add_frame(
-                    character.input_symbol,
-                    duration=1,
-                    colors=self.character_stable_color_map[character],
-                )
-                glitch_scn_forward = character.animation.new_scene(
-                    scene_id="rgb_glitch_fwd",
-                    sync=Scene.SyncMetric.STEP,
-                )
-                for color in glitch_line_colors:
-                    glitch_scn_forward.add_frame(character.input_symbol, duration=1, colors=ColorPair(fg=color))
-                glitch_scn_backward = character.animation.new_scene(
-                    scene_id="rgb_glitch_bwd",
-                    sync=Scene.SyncMetric.STEP,
-                )
-                for color in glitch_line_colors[::-1]:
-                    glitch_scn_backward.add_frame(character.input_symbol, duration=1, colors=ColorPair(fg=color))
-                snow_scn = character.animation.new_scene(scene_id="snow")
-                for _ in range(25):
-                    snow_scn.add_frame(
-                        random.choice(snow_chars),
-                        duration=2,
-                        colors=ColorPair(fg=random.choice(noise_colors)),
-                    )
-                snow_scn.add_frame(
-                    character.input_symbol,
-                    duration=1,
-                    colors=self.character_stable_color_map[character],
-                )
-                final_snow_scn = character.animation.new_scene(scene_id="final_snow")
-                final_redraw_scn = character.animation.new_scene(scene_id="final_redraw")
-                final_redraw_scn.add_frame("█", duration=6, colors=ColorPair("#ffffff"))
-                final_redraw_scn.add_frame(
-                    character.input_symbol,
-                    duration=1,
-                    colors=self.character_final_color_map[character],
-                )
-
-                for _ in range(30):
-                    final_snow_scn.add_frame(
-                        random.choice(snow_chars),
-                        duration=2,
-                        colors=ColorPair(fg=random.choice(noise_colors)),
-                    )
-                # register events
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_COMPLETE,
-                    glitch_path,
-                    EventHandler.Action.ACTIVATE_PATH,
-                    restore_path,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_ACTIVATED,
-                    glitch_path,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    glitch_scn_forward,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_ACTIVATED,
-                    restore_path,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    glitch_scn_backward,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_ACTIVATED,
-                    glitch_wave_mid_path,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    glitch_scn_forward,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_ACTIVATED,
-                    glitch_wave_end_path,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    glitch_scn_forward,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.SCENE_COMPLETE,
-                    glitch_scn_backward,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    base_scn,
-                )
+            pass
 
         def snow(self) -> None:
             """Activate the snow animation for the line."""
-            for character in self.characters:
-                character.animation.activate_scene(character.animation.query_scene("snow"))
+            pass
 
         def set_hold_time(self, hold_time: int) -> None:
             """Set the hold time for the glitch and restore paths."""
-            for character in self.characters:
-                character.motion.paths["glitch"].hold_time = hold_time
+            pass
 
         def glitch(self, *, final: bool = False) -> None:
             """Activate the glitch animation for the line.
@@ -326,22 +215,11 @@ class VHSTapeIterator(BaseEffectIterator[VHSTapeConfig]):
                 final (bool, optional): If final, set hold times to 0. Defaults to False.
 
             """
-            for character in self.characters:
-                glitch_path = character.motion.query_path("glitch")
-                restore_path = character.motion.query_path("restore")
-                if final:
-                    glitch_path.hold_time = 0
-                    restore_path.hold_time = 0
-                glitch_path.speed = 40 / random.randint(20, 40)
-                restore_path.speed = 40 / random.randint(20, 40)
-                character.motion.activate_path(glitch_path)
+            pass
 
         def restore(self) -> None:
             """Activate the restore animation for the line."""
-            for character in self.characters:
-                restore_path = character.motion.query_path("restore")
-                restore_path.speed = 40 / random.randint(20, 40)
-                character.motion.activate_path(restore_path)
+            pass
 
         def activate_path(self, path_id: str) -> None:
             """Activate the specified path for the line.
@@ -360,7 +238,7 @@ class VHSTapeIterator(BaseEffectIterator[VHSTapeConfig]):
                 bool: True if the movement of the line is complete, False otherwise.
 
             """
-            return all(character.motion.movement_is_complete() for character in self.characters)
+            pass
 
     def __init__(self, effect: VHSTape) -> None:
         """Initialize the effect iterator.
@@ -381,98 +259,11 @@ class VHSTapeIterator(BaseEffectIterator[VHSTapeConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                input_fg = character.animation.input_fg_color
-                input_bg = character.animation.input_bg_color
-                self.character_stable_color_map[character] = ColorPair(
-                    fg=input_fg or self.DYNAMIC_NEUTRAL_GRAY,
-                    bg=input_bg,
-                )
-                self.character_final_color_map[character] = ColorPair(
-                    fg=input_fg,
-                    bg=input_bg,
-                )
-            else:
-                gradient_color = final_gradient_mapping[character.input_coord]
-                stable_colors = ColorPair(fg=gradient_color)
-                self.character_stable_color_map[character] = stable_colors
-                self.character_final_color_map[character] = stable_colors
-        for row_index, characters in enumerate(
-            self.terminal.get_characters_grouped(grouping=argutils.CharacterGroup.ROW_BOTTOM_TO_TOP),
-        ):
-            self.lines[row_index] = VHSTapeIterator.Line(
-                characters,
-                self.config,
-                self.character_stable_color_map,
-                self.character_final_color_map,
-            )
-        for character in self.terminal.get_characters():
-            self.terminal.set_character_visibility(character, is_visible=True)
-            character.animation.activate_scene(character.animation.query_scene("base"))
-        self._glitching_steps_elapsed = 0
-        self._phase = "glitching"
-        self._to_redraw = list(self.lines.values())
-        self._redrawing = False
+        pass
 
     def glitch_wave(self) -> None:
         """Move the glitch wave."""
-        if not self.active_glitch_wave_top:
-            if self.terminal.canvas.text_height >= 3:
-                # choose a wave top index in the top half of the canvas or at least 3 rows up
-                self.active_glitch_wave_top = self.terminal.canvas.text_bottom + random.randint(
-                    max((3, round(self.terminal.canvas.text_height * 0.5))),
-                    self.terminal.canvas.text_height,
-                )
-            else:
-                # not enough room for a wave
-                return
-
-        # if all lines have completed movement, proceed to move/restore wave
-        if all(line.line_movement_complete() for line in self.active_glitch_wave_lines):
-            if self.active_glitch_wave_lines:
-                # only move 30% of the time
-                wave_top_delta = (1 if random.random() < 0.3 else -1) if random.random() < 0.3 else 0
-                self.active_glitch_wave_top += wave_top_delta
-                # clamp wave top to canvas
-                self.active_glitch_wave_top = max(2, min(self.active_glitch_wave_top, self.terminal.canvas.text_top))
-            # get the lines for the wave
-            new_wave_lines: list[VHSTapeIterator.Line] = []
-            for line_index in range(self.active_glitch_wave_top - 2, self.active_glitch_wave_top + 1):
-                adjusted_line_index = line_index - (self.terminal.canvas.text_bottom - 1)
-                if adjusted_line_index in self.lines:
-                    new_wave_lines.append(self.lines[adjusted_line_index])
-
-            # restore any lines that are no longer part of the wave
-            for line in self.active_glitch_wave_lines:
-                if line not in new_wave_lines:
-                    line.restore()
-                    self.active_characters = self.active_characters.union(line.characters)
-            self.active_glitch_wave_lines = new_wave_lines
-
-            if self.active_glitch_wave_top < self.terminal.canvas.text_bottom + 2:
-                # wave at bottom, restore lines
-                for line in self.active_glitch_wave_lines:
-                    line.restore()
-                    self.active_characters = self.active_characters.union(line.characters)
-                self.active_glitch_wave_top = None
-                self.active_glitch_wave_lines = []
-
-            else:
-                for line, path_id in zip(
-                    self.active_glitch_wave_lines,
-                    ("glitch_wave_mid", "glitch_wave_end", "glitch_wave_mid"),
-                ):
-                    line.activate_path(path_id)
-                    self.active_characters = self.active_characters.union(line.characters)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -547,8 +338,8 @@ class VHSTape(BaseEffect[VHSTapeConfig]):
 
     @property
     def _config_cls(self) -> type[VHSTapeConfig]:
-        return VHSTapeConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[VHSTapeIterator]:
-        return VHSTapeIterator
+        pass

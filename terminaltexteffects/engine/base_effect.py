@@ -79,9 +79,7 @@ class BaseEffectIterator(ABC, Generic[T]):
             str: Current frame of the effect.
 
         """
-        if self.terminal._frame_rate:
-            self.terminal.enforce_framerate()
-        return self.terminal.get_formatted_output_string()
+        pass
 
     def update(self) -> None:
         """Run one tick for each active character and prune inactive characters.
@@ -89,9 +87,7 @@ class BaseEffectIterator(ABC, Generic[T]):
         Each character in `active_characters` is ticked once. After all ticks complete,
         characters whose `is_active` flag is false are removed from the set.
         """
-        for character in self.active_characters:
-            character.tick()
-        self.active_characters -= {character for character in self.active_characters if not character.is_active}
+        pass
 
     def __iter__(self) -> BaseEffectIterator:
         """Return this iterator instance.

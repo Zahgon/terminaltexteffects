@@ -150,82 +150,7 @@ class SprayIterator(BaseEffectIterator[SprayConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        self._spray_position = {
-            "n": SprayIterator.SprayPosition.N,
-            "ne": SprayIterator.SprayPosition.NE,
-            "e": SprayIterator.SprayPosition.E,
-            "se": SprayIterator.SprayPosition.SE,
-            "s": SprayIterator.SprayPosition.S,
-            "sw": SprayIterator.SprayPosition.SW,
-            "w": SprayIterator.SprayPosition.W,
-            "nw": SprayIterator.SprayPosition.NW,
-            "center": SprayIterator.SprayPosition.CENTER,
-        }.get(self.config.spray_position, SprayIterator.SprayPosition.E)
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-        spray_origin_map = {
-            SprayIterator.SprayPosition.CENTER: (self.terminal.canvas.center),
-            SprayIterator.SprayPosition.N: Coord(self.terminal.canvas.right // 2, self.terminal.canvas.top),
-            SprayIterator.SprayPosition.NW: Coord(self.terminal.canvas.left, self.terminal.canvas.top),
-            SprayIterator.SprayPosition.W: Coord(self.terminal.canvas.left, self.terminal.canvas.top // 2),
-            SprayIterator.SprayPosition.SW: Coord(self.terminal.canvas.left, self.terminal.canvas.bottom),
-            SprayIterator.SprayPosition.S: Coord(self.terminal.canvas.right // 2, self.terminal.canvas.bottom),
-            SprayIterator.SprayPosition.SE: Coord(self.terminal.canvas.right - 1, self.terminal.canvas.bottom),
-            SprayIterator.SprayPosition.E: Coord(self.terminal.canvas.right - 1, self.terminal.canvas.top // 2),
-            SprayIterator.SprayPosition.NE: Coord(self.terminal.canvas.right - 1, self.terminal.canvas.top),
-        }
-
-        for character in self.terminal.get_characters():
-            character.motion.set_coordinate(spray_origin_map[self._spray_position])
-            input_coord_path = character.motion.new_path(
-                speed=random.uniform(self.config.movement_speed_range[0], self.config.movement_speed_range[1]),
-                ease=self.config.movement_easing,
-            )
-            input_coord_path.new_waypoint(character.input_coord)
-            character.event_handler.register_event(
-                EventHandler.Event.PATH_ACTIVATED,
-                input_coord_path,
-                EventHandler.Action.SET_LAYER,
-                1,
-            )
-            character.event_handler.register_event(
-                EventHandler.Event.PATH_COMPLETE,
-                input_coord_path,
-                EventHandler.Action.SET_LAYER,
-                0,
-            )
-            droplet_scn = character.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                for _ in range(7):
-                    droplet_scn.add_frame(character.input_symbol, 20, colors=self.character_final_color_map[character])
-            else:
-                spray_gradient = Gradient(
-                    random.choice(final_gradient.spectrum),
-                    typing.cast("Color", self.character_final_color_map[character].fg_color),
-                    steps=7,
-                )
-                droplet_scn.apply_gradient_to_symbols(character.input_symbol, 20, fg_gradient=spray_gradient)
-            character.animation.activate_scene(droplet_scn)
-            character.motion.activate_path(input_coord_path)
-            self.pending_chars.append(character)
-        random.shuffle(self.pending_chars)
-        self._volume = max(int(len(self.pending_chars) * self.config.spray_volume), 1)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -253,8 +178,8 @@ class Spray(BaseEffect[SprayConfig]):
 
     @property
     def _config_cls(self) -> type[SprayConfig]:
-        return SprayConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SprayIterator]:
-        return SprayIterator
+        pass

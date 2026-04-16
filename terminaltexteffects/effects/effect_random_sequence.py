@@ -129,65 +129,7 @@ class RandomSequenceIterator(BaseEffectIterator[RandomSequenceConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-            self.terminal.set_character_visibility(character, is_visible=False)
-            gradient_scn = character.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                final_fg_color = self.character_final_color_map[character].fg_color
-                final_bg_color = self.character_final_color_map[character].bg_color
-                if final_fg_color or final_bg_color:
-                    fg_gradient = (
-                        Gradient(self.config.starting_color, final_fg_color, steps=7) if final_fg_color else None
-                    )
-                    bg_gradient = (
-                        Gradient(self.config.starting_color, final_bg_color, steps=7) if final_bg_color else None
-                    )
-                    gradient_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    gradient_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        fg_gradient=Gradient(self.config.starting_color, self.DYNAMIC_NEUTRAL_GRAY, steps=7),
-                    )
-                    gradient_scn.add_frame(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        colors=ColorPair(),
-                    )
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color
-                assert final_fg_color is not None
-                gradient = Gradient(self.config.starting_color, final_fg_color, steps=7)
-                gradient_scn.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    self.config.final_gradient_frames,
-                    fg_gradient=gradient,
-                )
-            character.animation.activate_scene(gradient_scn)
-            self.pending_chars.append(character)
-        random.shuffle(self.pending_chars)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -213,8 +155,8 @@ class RandomSequence(BaseEffect[RandomSequenceConfig]):
 
     @property
     def _config_cls(self) -> type[RandomSequenceConfig]:
-        return RandomSequenceConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[RandomSequenceIterator]:
-        return RandomSequenceIterator
+        pass

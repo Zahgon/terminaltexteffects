@@ -80,7 +80,7 @@ class Color:
             tuple[int, int, int]: The RGB values as a tuple of integers.
 
         """
-        return colorterm._hex_to_int(self.rgb_color)
+        pass
 
     def __repr__(self) -> str:
         """Return a string representation of the Color object."""
@@ -249,13 +249,7 @@ class Gradient:
             Color: The color at the fraction of the gradient.
 
         """
-        if fraction < 0 or fraction > 1:
-            msg = "Fraction must be 0 <= fraction <= 1."
-            raise ValueError(msg)
-        for i in range(1, len(self.spectrum) + 1):
-            if fraction <= i / len(self.spectrum):
-                return self.spectrum[i - 1]
-        return self.spectrum[-1]
+        pass
 
     def _generate(self, steps: int | tuple[int, ...]) -> list[Color]:
         """Calculate a gradient of colors between two colors using linear interpolation.
@@ -280,57 +274,7 @@ class Gradient:
                 colors are the start and end stops, respectively.
 
         """
-        if isinstance(steps, int):
-            steps = (steps,)
-            for step in steps:
-                if step < 1:
-                    msg = "Steps must be greater than 0."
-                    raise ValueError(msg)
-        spectrum: list[Color] = []
-        if len(self._stops) == 1:
-            color = self._stops[0]
-            spectrum.extend(color for _ in range(steps[0]))
-            return spectrum
-        if self._loop:
-            self._stops = (*self._stops, self._stops[0])
-        a, b = itertools.tee(self._stops)
-        next(b, None)
-        color_pairs = list(zip(a, b))
-        steps = steps[: len(color_pairs)]
-        if len(steps) < len(color_pairs):
-            steps = steps + (steps[-1],) * (len(color_pairs) - len(steps))
-        color_pair: tuple[Color, Color]
-        for color_pair, step_count in zip(color_pairs, steps):
-            if step_count < 1:
-                msg = f"Invalid steps: {step_count} | Steps must be greater than 0."
-                raise ValueError(msg)
-            start, end = color_pair
-            start_color_ints = start.rgb_ints
-            end_color_ints = end.rgb_ints
-            # Initialize an empty list to store the gradient colors
-            gradient_colors: list[Color] = []
-            # Calculate the color deltas for each RGB value
-            red_delta = (end_color_ints[0] - start_color_ints[0]) // step_count
-            green_delta = (end_color_ints[1] - start_color_ints[1]) // step_count
-            blue_delta = (end_color_ints[2] - start_color_ints[2]) // step_count
-            # Calculate the intermediate colors and add them to the gradient colors list
-            range_start = int(len(spectrum) > 0)  # if this is the first pair, add the start color to the spectrum
-            for i in range(range_start, max(step_count, 0)):
-                red = start_color_ints[0] + (red_delta * i)
-                green = start_color_ints[1] + (green_delta * i)
-                blue = start_color_ints[2] + (blue_delta * i)
-
-                # Ensure that the RGB values are within the valid range of 0-255
-                red = max(0, min(red, 255))
-                green = max(0, min(green, 255))
-                blue = max(0, min(blue, 255))
-
-                # Convert the RGB values to a hex color string and add it to the gradient colors list
-                gradient_colors.append(Color(f"{red:02x}{green:02x}{blue:02x}"))
-            # Add the end color to the gradient colors list
-            gradient_colors.append(end)
-            spectrum.extend(gradient_colors)
-        return spectrum
+        pass
 
     def build_coordinate_color_mapping(
         self,
@@ -357,49 +301,7 @@ class Gradient:
             dict[geometry.Coord, Color]: A mapping of coordinates to `Color` objects.
 
         """
-        if any(value < 1 for value in (max_row, max_column, min_row, min_column)):
-            msg = "max_row and max_column must be greater than 0."
-            raise ValueError(msg)
-        if min_row > max_row or min_column > max_column:
-            msg = "min_row and min_column must be less than or equal to max_row and max_column."
-            raise ValueError(msg)
-        row_offset = min_row - 1
-        column_offset = min_column - 1
-        gradient_mapping: dict[geometry.Coord, Color] = {}
-        if direction == Gradient.Direction.VERTICAL:
-            for row_value in range(min_row, max_row + 1):
-                fraction = (row_value - row_offset) / (max_row - row_offset)
-                color = self.get_color_at_fraction(fraction)
-                for column_value in range(min_column, max_column + 1):
-                    gradient_mapping[geometry.Coord(column_value, row_value)] = color
-        elif direction == Gradient.Direction.HORIZONTAL:
-            for column_value in range(min_column, max_column + 1):
-                fraction = (column_value - column_offset) / (max_column - column_offset)
-                color = self.get_color_at_fraction(fraction)
-                for row_value in range(min_row, max_row + 1):
-                    gradient_mapping[geometry.Coord(column_value, row_value)] = color
-        elif direction == Gradient.Direction.RADIAL:
-            for row_value in range(min_row, max_row + 1):
-                for column_value in range(min_column, max_column + 1):
-                    distance_from_center = geometry.find_normalized_distance_from_center(
-                        min_row,
-                        max_row,
-                        min_column,
-                        max_column,
-                        geometry.Coord(column_value, row_value),
-                    )
-                    color = self.get_color_at_fraction(distance_from_center)
-                    gradient_mapping[geometry.Coord(column_value, row_value)] = color
-        elif direction == Gradient.Direction.DIAGONAL:
-            for row_value in range(min_row, max_row + 1):
-                for column_value in range(min_column, max_column + 1):
-                    fraction = (((row_value - row_offset) * 2) + (column_value - column_offset)) / (
-                        ((max_row - row_offset) * 2) + (max_column - column_offset)
-                    )
-                    color = self.get_color_at_fraction(fraction)
-                    gradient_mapping[geometry.Coord(column_value, row_value)] = color
-
-        return gradient_mapping
+        pass
 
     def __iter__(self) -> Iterator[Color]:
         """Return an iterator over the Gradient object."""
@@ -453,25 +355,4 @@ def shift_color_towards(color: Color, target_color: Color, factor: float) -> Col
         Color: The resulting color after shifting.
 
     """
-
-    def interpolate(start: float, end: float, factor: float) -> float:
-        """Interpolate between two values by a given factor."""
-        return start + (end - start) * factor
-
-    # Normalize RGB values
-    color_red = int(color.rgb_color[0:2], 16) / 255
-    color_green = int(color.rgb_color[2:4], 16) / 255
-    color_blue = int(color.rgb_color[4:6], 16) / 255
-
-    target_red = int(target_color.rgb_color[0:2], 16) / 255
-    target_green = int(target_color.rgb_color[2:4], 16) / 255
-    target_blue = int(target_color.rgb_color[4:6], 16) / 255
-
-    # Interpolate RGB values
-    new_red = interpolate(color_red, target_red, factor)
-    new_green = interpolate(color_green, target_green, factor)
-    new_blue = interpolate(color_blue, target_blue, factor)
-
-    # Convert back to hex
-    shifted_color = f"{int(new_red * 255):02x}{int(new_green * 255):02x}{int(new_blue * 255):02x}"
-    return Color(shifted_color)
+    pass

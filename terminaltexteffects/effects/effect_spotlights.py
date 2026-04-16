@@ -166,31 +166,14 @@ class SpotlightsIterator(BaseEffectIterator[SpotlightsConfig]):
 
     @staticmethod
     def _adjust_color_pair_brightness(colors: ColorPair, brightness_factor: float) -> ColorPair:
-        return ColorPair(
-            fg=(
-                animation.Animation.adjust_color_brightness(colors.fg_color, brightness_factor)
-                if colors.fg_color
-                else None
-            ),
-            bg=(
-                animation.Animation.adjust_color_brightness(colors.bg_color, brightness_factor)
-                if colors.bg_color
-                else None
-            ),
-        )
+        pass
 
     @staticmethod
     def _has_input_colors(character: EffectCharacter) -> bool:
-        return any((character.animation.input_fg_color, character.animation.input_bg_color))
+        pass
 
     def _get_expand_color_override(self, character: EffectCharacter) -> ColorPair | None:
-        if self.terminal.config.existing_color_handling != "dynamic" or not self.expanding:
-            return None
-        if character.animation.input_fg_color is None and character.animation.input_bg_color is not None:
-            return ColorPair(bg=character.animation.input_bg_color)
-        if not self._has_input_colors(character):
-            return ColorPair()
-        return None
+        pass
 
     def make_spotlights(self, num_spotlights: int) -> list[EffectCharacter]:
         """Create the spotlights.
@@ -202,35 +185,7 @@ class SpotlightsIterator(BaseEffectIterator[SpotlightsConfig]):
             list[EffectCharacter]: The spotlights as a list of EffectCharacter instances.
 
         """
-        spotlights: list[EffectCharacter] = []
-        minimum_distance = self.terminal.canvas.right // 4
-        for _ in range(num_spotlights):
-            spotlight = self.terminal.add_character("O", self.terminal.canvas.random_coord(outside_scope=True))
-            spotlights.append(spotlight)
-
-            spotlight_target_coords: list[Coord] = []
-            last_coord = self.terminal.canvas.random_coord()
-            spotlight_target_coords.append(last_coord)
-            for _ in range(10):
-                next_coord = self.find_coord_at_minimum_distance(last_coord, minimum_distance)
-                spotlight_target_coords.append(next_coord)
-                last_coord = next_coord
-
-            paths: list[motion.Path] = []
-            for coord in spotlight_target_coords:
-                path = spotlight.motion.new_path(
-                    speed=random.uniform(self.config.search_speed_range[0], self.config.search_speed_range[1]),
-                    ease=easing.in_out_quad,
-                    path_id=str(len(paths)),
-                )
-                path.new_waypoint(coord, bezier_control=self.terminal.canvas.random_coord(outside_scope=True))
-                paths.append(path)
-            spotlight.motion.chain_paths(paths, loop=True)
-
-            path = spotlight.motion.new_path(speed=0.5, ease=easing.in_out_sine, path_id="center")
-            path.new_waypoint(self.terminal.canvas.center)
-
-        return spotlights
+        pass
 
     def find_coord_at_minimum_distance(self, origin_coord: Coord, minimum_distance: int) -> Coord:
         """Find a coordinate at a minimum distance from the origin.
@@ -243,13 +198,7 @@ class SpotlightsIterator(BaseEffectIterator[SpotlightsConfig]):
             Coord: The coordinate found.
 
         """
-        coord_found = False
-        while not coord_found:
-            coord = self.terminal.canvas.random_coord()
-            distance = geometry.find_length_of_line(origin_coord, coord)
-            if distance >= minimum_distance:
-                coord_found = True
-        return coord  # type: ignore[arg-type]
+        pass
 
     def illuminate_chars(self, range_: int) -> None:
         """Illuminate characters within a range of the spotlights.
@@ -258,117 +207,11 @@ class SpotlightsIterator(BaseEffectIterator[SpotlightsConfig]):
             range_ (int): The range of the spotlights.
 
         """
-        coords_in_range: list[Coord] = []
-        for spotlight in self.spotlights:
-            coords_in_range.extend(geometry.find_coords_in_circle(spotlight.motion.current_coord, range_))
-        chars_in_range: set[EffectCharacter] = set()
-        for coord in coords_in_range:
-            character = self.terminal.get_character_by_input_coord(coord)
-            if character and character.input_symbol != " ":
-                chars_in_range.add(character)
-        chars_no_longer_in_range = self.illuminated_chars - chars_in_range
-        for character in chars_no_longer_in_range:
-            expand_override = self._get_expand_color_override(character)
-            if expand_override is None:
-                character.animation.set_appearance(
-                    character.input_symbol,
-                    self.character_color_map[character][1],
-                )
-            else:
-                character.animation.set_appearance(character.input_symbol, expand_override)
-
-        for character in chars_in_range:
-            distance = min(
-                [
-                    geometry.find_length_of_line(
-                        spotlight.motion.current_coord,
-                        character.input_coord,
-                        double_row_diff=True,
-                    )
-                    for spotlight in self.spotlights
-                ],
-            )
-
-            if distance > range_ * (1 - self.config.beam_falloff):
-                brightness_factor = max(
-                    1 - (distance - range_ * (1 - self.config.beam_falloff)) / (range_ * self.config.beam_falloff),
-                    0.2,
-                )
-                adjusted_color = self._adjust_color_pair_brightness(
-                    self.character_color_map[character][0],
-                    brightness_factor,
-                )
-            else:
-                adjusted_color = self.character_color_map[character][0]
-            expand_override = self._get_expand_color_override(character)
-            if expand_override is None:
-                character.animation.set_appearance(character.input_symbol, adjusted_color)
-            else:
-                character.animation.set_appearance(character.input_symbol, expand_override)
-        self.illuminated_chars = chars_in_range
+        pass
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        self.spotlights: list[EffectCharacter] = self.make_spotlights(self.config.spotlight_count)
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                if character.animation.input_fg_color or character.animation.input_bg_color:
-                    bright_fg = character.animation.input_fg_color
-                    if bright_fg is None and character.animation.input_bg_color is not None:
-                        bright_fg = self.DYNAMIC_NEUTRAL_GRAY
-                    bright_pair = ColorPair(
-                        fg=bright_fg,
-                        bg=character.animation.input_bg_color,
-                    )
-                    dark_pair = ColorPair(
-                        fg=(
-                            animation.Animation.adjust_color_brightness(bright_fg, 0.2)
-                            if bright_fg
-                            else None
-                        ),
-                        bg=(
-                            animation.Animation.adjust_color_brightness(character.animation.input_bg_color, 0.2)
-                            if character.animation.input_bg_color
-                            else None
-                        ),
-                    )
-                else:
-                    bright_pair = ColorPair(fg=self.DYNAMIC_NEUTRAL_GRAY)
-                    dark_pair = ColorPair(
-                        fg=animation.Animation.adjust_color_brightness(self.DYNAMIC_NEUTRAL_GRAY, 0.2),
-                    )
-            else:
-                color_bright = final_gradient_mapping[character.input_coord]
-                bright_pair = ColorPair(fg=color_bright)
-                dark_pair = ColorPair(fg=animation.Animation.adjust_color_brightness(color_bright, 0.2))
-            self.terminal.set_character_visibility(character, is_visible=True)
-            self.character_color_map[character] = (bright_pair, dark_pair)
-            character.animation.set_appearance(character.input_symbol, dark_pair)
-        smallest_dimension = min(self.terminal.canvas.right, self.terminal.canvas.top)
-        self.illuminate_range = max(
-            int(
-                min(
-                    smallest_dimension // self.config.beam_width_ratio,
-                    smallest_dimension,
-                ),
-            ),
-            1,
-        )
-        self.search_duration = self.config.search_duration
-        self.searching = True
-        self.expanding = False
-        self.complete = False
-        for spotlight in self.spotlights:
-            spotlight.motion.activate_path("0")
-            self.active_characters.add(spotlight)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -404,8 +247,8 @@ class Spotlights(BaseEffect[SpotlightsConfig]):
 
     @property
     def _config_cls(self) -> type[SpotlightsConfig]:
-        return SpotlightsConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SpotlightsIterator]:
-        return SpotlightsIterator
+        pass

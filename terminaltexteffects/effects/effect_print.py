@@ -176,17 +176,11 @@ class PrintIterator(BaseEffectIterator[PrintConfig]):
 
         def move_up(self) -> None:
             """Move the row up one row."""
-            for character in self.typed_chars:
-                current_row = character.motion.current_coord.row
-                character.motion.set_coordinate(Coord(character.motion.current_coord.column, current_row + 1))
+            pass
 
         def type_char(self) -> EffectCharacter | None:
             """Type the next character in the row."""
-            if self.untyped_chars:
-                next_char = self.untyped_chars.pop(0)
-                self.typed_chars.append(next_char)
-                return next_char
-            return None
+            pass
 
     def __init__(self, effect: Print) -> None:
         """Initialize the iterator with the Print effect.
@@ -205,44 +199,7 @@ class PrintIterator(BaseEffectIterator[PrintConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        self.final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = self.final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters(outer_fill_chars=True, inner_fill_chars=True):
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping.get(
-                        character.input_coord,
-                        Color("#ffffff"),
-                    ),
-                )
-        input_rows = self.terminal.get_characters_grouped(
-            grouping=argutils.CharacterGroup.ROW_TOP_TO_BOTTOM,
-            outer_fill_chars=True,
-            inner_fill_chars=True,
-        )
-        for input_row in input_rows:
-            self.pending_rows.append(
-                PrintIterator.Row(
-                    input_row,
-                    self.character_final_color_map,
-                    Color("#ffffff"),
-                    self.terminal.config.existing_color_handling,
-                ),
-            )
-        self._current_row: PrintIterator.Row = self.pending_rows.pop(0)
-        self._typing = True
-        self._last_column = 0
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -316,8 +273,8 @@ class Print(BaseEffect[PrintConfig]):
 
     @property
     def _config_cls(self) -> type[PrintConfig]:
-        return PrintConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[PrintIterator]:
-        return PrintIterator
+        pass

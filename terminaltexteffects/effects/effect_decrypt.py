@@ -132,119 +132,23 @@ class DecryptIterator(BaseEffectIterator[DecryptConfig]):
 
     def make_encrypted_symbols(self) -> None:
         """Create a list of encrypted symbols."""
-        for n in DecryptIterator._DecryptChars.keyboard:
-            self.encrypted_symbols.append(chr(n))
-        for n in DecryptIterator._DecryptChars.blocks:
-            self.encrypted_symbols.append(chr(n))
-        for n in DecryptIterator._DecryptChars.box_drawing:
-            self.encrypted_symbols.append(chr(n))
-        for n in DecryptIterator._DecryptChars.misc:
-            self.encrypted_symbols.append(chr(n))
+        pass
 
     def make_decrypting_animation_scenes(self, character: EffectCharacter) -> None:
         """Create the animation scenes for decrypting the text."""
-        fast_decrypt_scene = character.animation.new_scene(scene_id="fast_decrypt")
-        color = random.choice(self.config.ciphertext_colors)
-        for _ in range(80):
-            symbol = random.choice(self.encrypted_symbols)
-            fast_decrypt_scene.add_frame(symbol, 2, colors=ColorPair(fg=color))
-        duration = 2
-        slow_decrypt_scene = character.animation.new_scene(scene_id="slow_decrypt")
-        for _ in range(random.randint(1, 15)):  # 1-15 longer duration units
-            symbol = random.choice(self.encrypted_symbols)
-            # 30% chance of extra long duration
-            # wide duration range reduces 'waves' in the animation
-            # shorter duration creates flipping effect
-            duration = random.randrange(35, 60) if random.randint(0, 100) <= 30 else random.randrange(3, 6)
-            slow_decrypt_scene.add_frame(symbol, duration, colors=ColorPair(fg=color))
-        discovered_scene = character.animation.new_scene(scene_id="discovered")
-        if self.terminal.config.existing_color_handling == "dynamic":
-            fg_gradient = (
-                Gradient(Color("#ffffff"), character.animation.input_fg_color, steps=10)
-                if character.animation.input_fg_color
-                else None
-            )
-            bg_gradient = (
-                Gradient(Color("#ffffff"), character.animation.input_bg_color, steps=10)
-                if character.animation.input_bg_color
-                else None
-            )
-            if fg_gradient or bg_gradient:
-                discovered_scene.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    5,
-                    fg_gradient=fg_gradient,
-                    bg_gradient=bg_gradient,
-                )
-            else:
-                discovered_scene.add_frame(character.input_symbol, 5, colors=ColorPair())
-        else:
-            discovered_gradient = Gradient(
-                Color("#ffffff"),
-                cast("Color", self.character_final_color_map[character].fg_color),
-                steps=10,
-            )
-            discovered_scene.apply_gradient_to_symbols(character.input_symbol, 5, fg_gradient=discovered_gradient)
+        pass
 
     def prepare_data_for_type_effect(self) -> None:
         """Prepare the data for the typing effect."""
-        for character in self.terminal.get_characters():
-            typing_scene = character.animation.new_scene(scene_id="typing")
-            for block_char in ["▉", "▓", "▒", "░"]:
-                typing_scene.add_frame(
-                    block_char,
-                    2,
-                    colors=ColorPair(fg=random.choice(self.config.ciphertext_colors)),
-                )
-
-            typing_scene.add_frame(
-                random.choice(self.encrypted_symbols),
-                1,
-                colors=ColorPair(fg=random.choice(self.config.ciphertext_colors)),
-            )
-            self.typing_pending_chars.append(character)
+        pass
 
     def prepare_data_for_decrypt_effect(self) -> None:
         """Prepare the data for the decrypting effect."""
-        for character in self.terminal.get_characters():
-            self.make_decrypting_animation_scenes(character)
-            character.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                "fast_decrypt",
-                EventHandler.Action.ACTIVATE_SCENE,
-                "slow_decrypt",
-            )
-            character.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                "slow_decrypt",
-                EventHandler.Action.ACTIVATE_SCENE,
-                "discovered",
-            )
-            character.animation.activate_scene("fast_decrypt")
-            self.decrypting_pending_chars.add(character)
+        pass
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-        self.prepare_data_for_type_effect()
-        self.prepare_data_for_decrypt_effect()
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -283,8 +187,8 @@ class Decrypt(BaseEffect[DecryptConfig]):
 
     @property
     def _config_cls(self) -> type[DecryptConfig]:
-        return DecryptConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[DecryptIterator]:
-        return DecryptIterator
+        pass

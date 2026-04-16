@@ -133,16 +133,7 @@ class EffectIterator(BaseEffectIterator[EffectConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_gradient = tte.Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            self.character_final_color_map[character] = final_gradient_mapping[character.input_coord]
+        pass
 
             # do something with the data if needed (sort, adjust positions, etc)
 
@@ -160,8 +151,8 @@ class Effect(BaseEffect[EffectConfig]):
 
     @property
     def _config_cls(self) -> type[EffectConfig]:
-        return EffectConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[EffectIterator]:
-        return EffectIterator
+        pass

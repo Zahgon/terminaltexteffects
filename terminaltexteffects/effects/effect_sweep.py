@@ -114,94 +114,7 @@ class SweepIterator(BaseEffectIterator[SweepConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_fg_gradient = tte.Gradient(
-            *self.config.final_gradient_stops,
-            steps=self.config.final_gradient_steps,
-        )
-        final_gradient_mapping = final_fg_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        shades_of_gray = [
-            tte.Color("#A0A0A0"),
-            tte.Color("#808080"),
-            tte.Color("#404040"),
-            tte.Color("#202020"),
-            tte.Color("#101010"),
-        ]
-
-        if self.terminal.config.existing_color_handling == "dynamic":
-            for character in self.terminal.get_characters():
-                if character.animation.input_fg_color is not None:
-                    self.dynamic_second_sweep_palette.append(character.animation.input_fg_color)
-                if character.animation.input_bg_color is not None:
-                    self.dynamic_second_sweep_palette.append(character.animation.input_bg_color)
-            if not self.dynamic_second_sweep_palette:
-                self.dynamic_second_sweep_palette = list(final_fg_gradient.spectrum)
-
-        for character in self.terminal.get_characters(inner_fill_chars=True, outer_fill_chars=True):
-            if not character.is_fill_character:
-                if self.terminal.config.existing_color_handling == "dynamic":
-                    self.character_final_color_map[character] = tte.ColorPair(
-                        fg=character.animation.input_fg_color,
-                        bg=character.animation.input_bg_color,
-                    )
-                else:
-                    self.character_final_color_map[character] = tte.ColorPair(
-                        fg=final_gradient_mapping[character.input_coord],
-                    )
-            initial_sweep_scn = character.animation.new_scene(scene_id="initial_sweep")
-            for char in self.config.sweep_symbols:
-                initial_sweep_scn.add_frame(
-                    char,
-                    5,
-                    colors=tte.ColorPair(fg=random.choice(shades_of_gray)),
-                )
-            initial_sweep_scn.add_frame(character.input_symbol, 1, colors=tte.ColorPair("#808080"))
-            second_sweep_scn = character.animation.new_scene(scene_id="second_sweep")
-            for char in self.config.sweep_symbols:
-                second_sweep_scn.add_frame(
-                    char,
-                    5,
-                    colors=tte.ColorPair(
-                        fg=(
-                            random.choice(self.dynamic_second_sweep_palette)
-                            if self.terminal.config.existing_color_handling == "dynamic"
-                            else random.choice(final_fg_gradient.spectrum)
-                        ),
-                    ),
-                )
-            second_sweep_scn.add_frame(
-                character.input_symbol,
-                1,
-                colors=(
-                    self.character_final_color_map[character]
-                    if not character.is_fill_character
-                    else (
-                        tte.ColorPair()
-                        if self.terminal.config.existing_color_handling == "dynamic"
-                        else tte.ColorPair(fg="000000")
-                    )
-                ),
-            )
-
-        self.groups_first_sweep = self.terminal.get_characters_grouped(
-            self.config.first_sweep_direction,
-            inner_fill_chars=True,
-            outer_fill_chars=True,
-        )
-        self.easer = tte.easing.SequenceEaser(
-            sequence=self.groups_first_sweep,
-            easing_function=tte.easing.in_out_circ,
-        )
-        self.groups_second_sweep = self.terminal.get_characters_grouped(
-            self.config.second_sweep_direction,
-            inner_fill_chars=True,
-            outer_fill_chars=True,
-        )
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the effect."""
@@ -232,8 +145,8 @@ class Sweep(BaseEffect[SweepConfig]):
 
     @property
     def _config_cls(self) -> type[SweepConfig]:
-        return SweepConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SweepIterator]:
-        return SweepIterator
+        pass

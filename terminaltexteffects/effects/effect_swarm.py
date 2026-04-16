@@ -171,178 +171,11 @@ class SwarmIterator(BaseEffectIterator[SwarmConfig]):
             swarm_size (int): The size of each swarm.
 
         """
-        unswarmed_characters = self.terminal.get_characters(
-            sort=argutils.CharacterSort.BOTTOM_TO_TOP_RIGHT_TO_LEFT,
-        )
-
-        while unswarmed_characters:
-            new_swarm: list[EffectCharacter] = []
-            for _ in range(swarm_size):
-                if unswarmed_characters:
-                    new_swarm.append(unswarmed_characters.pop())
-                else:
-                    break
-            self.swarms.append(new_swarm)
-        final_swarm = self.swarms.pop()
-        if len(final_swarm) < swarm_size // 2:
-            self.swarms[-1].extend(final_swarm)
-        else:
-            self.swarms.append(final_swarm)
+        pass
 
     def build(self) -> None:  # noqa: PLR0915
         """Build the initial state of the effect."""
-        swarm_size: int = max(round(len(self.terminal.get_characters()) * self.config.swarm_size), 1)
-        self.make_swarms(swarm_size)
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-        flash_list = [self.config.flash_color for _ in range(10)]
-        for swarm in self.swarms:
-            swarm_gradient = Gradient(random.choice(self.config.base_color), self.config.flash_color, steps=7)
-            swarm_gradient_mirror = list(swarm_gradient) + flash_list + list(swarm_gradient)[::-1]
-            swarm_area_coordinate_map: dict[Coord, list[Coord]] = {}
-            swarm_spawn = self.terminal.canvas.random_coord(outside_scope=True)
-            swarm_areas: list[Coord] = []
-            swarm_area_count = random.randint(
-                self.config.swarm_area_count_range[0],
-                self.config.swarm_area_count_range[1],
-            )
-            # create areas where characters will swarm
-            last_focus_coord = swarm_spawn
-            radius = max(min(self.terminal.canvas.right, self.terminal.canvas.top) // 2, 1)
-            while len(swarm_areas) < swarm_area_count:
-                potential_focus_coords = geometry.find_coords_on_circle(last_focus_coord, radius)
-                random.shuffle(potential_focus_coords)
-                for coord in potential_focus_coords:
-                    if self.terminal.canvas.coord_is_in_canvas(coord):
-                        next_focus_coord = coord
-                        break
-                else:
-                    next_focus_coord = self.terminal.canvas.random_coord()
-                swarm_areas.append(next_focus_coord)
-                swarm_area_coordinate_map[last_focus_coord] = geometry.find_coords_in_circle(
-                    last_focus_coord,
-                    max(min(self.terminal.canvas.right, self.terminal.canvas.top) // 6, 1) * 2,
-                )
-                last_focus_coord = next_focus_coord
-
-            # assign characters waypoints for swarm areas and inner waypoints within the swarm areas
-            for character in swarm:
-                character.motion.set_coordinate(swarm_spawn)
-                flash_scn = character.animation.new_scene(sync=Scene.SyncMetric.DISTANCE)
-                for step in swarm_gradient_mirror:
-                    flash_scn.add_frame(character.input_symbol, 1, colors=ColorPair(fg=step))
-                for swarm_area_count, swarm_area_coords in enumerate(swarm_area_coordinate_map.values()):
-                    swarm_area_name = f"{swarm_area_count}_swarm_area"
-                    origin_path = character.motion.new_path(path_id=swarm_area_name, speed=0.4, ease=easing.out_sine)
-                    origin_path.new_waypoint(random.choice(swarm_area_coords), waypoint_id=swarm_area_name)
-                    character.event_handler.register_event(
-                        EventHandler.Event.PATH_ACTIVATED,
-                        origin_path,
-                        EventHandler.Action.ACTIVATE_SCENE,
-                        flash_scn,
-                    )
-                    character.event_handler.register_event(
-                        EventHandler.Event.PATH_ACTIVATED,
-                        origin_path,
-                        EventHandler.Action.SET_LAYER,
-                        1,
-                    )
-                    character.event_handler.register_event(
-                        EventHandler.Event.PATH_COMPLETE,
-                        origin_path,
-                        EventHandler.Action.DEACTIVATE_SCENE,
-                    )
-                    inner_paths = 0
-                    total_inner_paths = 2
-                    while inner_paths < total_inner_paths:
-                        next_coord = random.choice(swarm_area_coords)
-                        inner_paths += 1
-                        inner_path = character.motion.new_path(
-                            path_id=str(len(character.motion.paths)),
-                            speed=0.18,
-                            ease=easing.in_out_sine,
-                        )
-                        inner_path.new_waypoint(next_coord, waypoint_id=str(len(character.motion.paths)))
-                # create landing waypoint and scene
-                input_path = character.motion.new_path(speed=0.45, ease=easing.in_out_quad)
-                input_path.new_waypoint(character.input_coord)
-                input_scn = character.animation.new_scene()
-                if self.terminal.config.existing_color_handling == "dynamic":
-                    if (
-                        self.character_final_color_map[character].fg_color is None
-                        and self.character_final_color_map[character].bg_color is None
-                    ):
-                        clear_gradient = Gradient(self.config.flash_color, self.DYNAMIC_CLEAR_COLOR, steps=10)
-                        for step in clear_gradient:
-                            input_scn.add_frame(character.input_symbol, 3, colors=ColorPair(fg=step))
-                        input_scn.add_frame(character.input_symbol, 3, colors=ColorPair())
-                    else:
-                        input_scn.apply_gradient_to_symbols(
-                            character.input_symbol,
-                            3,
-                            fg_gradient=(
-                                Gradient(
-                                    self.config.flash_color,
-                                    typing.cast("Color", self.character_final_color_map[character].fg_color),
-                                    steps=10,
-                                )
-                                if self.character_final_color_map[character].fg_color
-                                else None
-                            ),
-                            bg_gradient=(
-                                Gradient(
-                                    self.config.flash_color,
-                                    typing.cast("Color", self.character_final_color_map[character].bg_color),
-                                    steps=10,
-                                )
-                                if self.character_final_color_map[character].bg_color
-                                else None
-                            ),
-                        )
-                else:
-                    for step in Gradient(
-                        self.config.flash_color,
-                        typing.cast("Color", self.character_final_color_map[character].fg_color),
-                        steps=10,
-                    ):
-                        input_scn.add_frame(character.input_symbol, 3, colors=ColorPair(fg=step))
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_COMPLETE,
-                    input_path,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    input_scn,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_COMPLETE,
-                    input_path,
-                    EventHandler.Action.SET_LAYER,
-                    0,
-                )
-                character.event_handler.register_event(
-                    EventHandler.Event.PATH_ACTIVATED,
-                    input_path,
-                    EventHandler.Action.ACTIVATE_SCENE,
-                    flash_scn,
-                )
-                character.motion.chain_paths(list(character.motion.paths.values()))
-        self.call_next = True
-        self.active_swarm_area = "0_swarm_area"
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -387,8 +220,8 @@ class Swarm(BaseEffect[SwarmConfig]):
 
     @property
     def _config_cls(self) -> type[SwarmConfig]:
-        return SwarmConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[SwarmIterator]:
-        return SwarmIterator
+        pass

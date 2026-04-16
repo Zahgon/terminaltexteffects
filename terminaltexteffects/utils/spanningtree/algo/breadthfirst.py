@@ -80,21 +80,4 @@ class BreadthFirst(SpanningTreeGenerator):
             the start of a call.
 
         """
-        self.explored_last_step.clear()
-        if not self._frontier:
-            self.complete = True
-            return
-        new_edges = []
-        while self._frontier:
-            position = self._frontier.pop(0)
-            position_new_edges = [
-                neighbor
-                for neighbor in position.links
-                if neighbor not in self._explored and neighbor not in self._frontier and neighbor not in new_edges
-            ]
-            new_edges.extend(position_new_edges)
-            for character in position_new_edges:
-                self._explored[character] = position
-                self.explored_last_step.append(character)
-                self.char_explore_order.append(character)
-        self._frontier.extend(new_edges)
+        pass

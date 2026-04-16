@@ -134,54 +134,7 @@ class HighlightIterator(BaseEffectIterator[HighlightConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_gradient = Gradient(
-            *self.config.final_gradient_stops,
-            steps=self.config.final_gradient_steps,
-        )
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                base_color = character.animation.input_fg_color
-            else:
-                base_color = final_gradient_mapping[character.input_coord]
-            self.character_final_color_map[character] = base_color
-            if base_color:
-                highlight_color = Animation.adjust_color_brightness(
-                    base_color,
-                    self.config.highlight_brightness,
-                )
-                highlight_gradient = Gradient(
-                    base_color,
-                    highlight_color,
-                    highlight_color,
-                    base_color,
-                    steps=(3, self.config.highlight_width, 3),
-                )
-                character.animation.set_appearance(character.input_symbol, ColorPair(fg=base_color))
-            else:
-                highlight_gradient = None
-                character.animation.set_appearance(character.input_symbol, ColorPair())
-            specular_highlight_scn = character.animation.new_scene(scene_id="highlight")
-            if highlight_gradient:
-                for color in highlight_gradient:
-                    specular_highlight_scn.add_frame(
-                        character.input_symbol,
-                        2,
-                        colors=ColorPair(fg=color),
-                    )
-            else:
-                specular_highlight_scn.add_frame(
-                    character.input_symbol,
-                    2,
-                    colors=ColorPair(),
-                )
-            self.terminal.set_character_visibility(character, is_visible=True)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -203,8 +156,8 @@ class Highlight(BaseEffect[HighlightConfig]):
 
     @property
     def _config_cls(self) -> type[HighlightConfig]:
-        return HighlightConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[HighlightIterator]:
-        return HighlightIterator
+        pass

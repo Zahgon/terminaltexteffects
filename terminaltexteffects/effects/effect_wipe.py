@@ -132,51 +132,7 @@ class WipeIterator(BaseEffectIterator[WipeConfig]):
 
     def build(self) -> None:
         """Build the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-            wipe_scn = character.animation.new_scene(scene_id="wipe")
-            if self.terminal.config.existing_color_handling == "dynamic":
-                final_colors = self.character_final_color_map[character]
-                frame_count = (
-                    sum(self.config.final_gradient_steps) + 1
-                    if isinstance(self.config.final_gradient_steps, tuple)
-                    else self.config.final_gradient_steps + 1
-                )
-                for _ in range(frame_count):
-                    wipe_scn.add_frame(
-                        character.input_symbol,
-                        self.config.final_gradient_frames,
-                        colors=final_colors,
-                    )
-            else:
-                final_fg_color = self.character_final_color_map[character].fg_color
-                assert final_fg_color is not None
-                wipe_gradient = Gradient(
-                    final_gradient.spectrum[0],
-                    final_fg_color,
-                    steps=self.config.final_gradient_steps,
-                )
-                wipe_scn.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    self.config.final_gradient_frames,
-                    fg_gradient=wipe_gradient,
-                )
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -213,8 +169,8 @@ class Wipe(BaseEffect[WipeConfig]):
 
     @property
     def _config_cls(self) -> type[WipeConfig]:
-        return WipeConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[WipeIterator]:
-        return WipeIterator
+        pass

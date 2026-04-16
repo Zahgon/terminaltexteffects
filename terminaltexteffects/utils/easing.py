@@ -62,7 +62,7 @@ def linear(progress_ratio: float) -> float:
         float: 0 <= n <= 1 eased value
 
     """
-    return progress_ratio
+    pass
 
 
 def in_sine(progress_ratio: float) -> float:
@@ -537,40 +537,7 @@ def make_easing(x1: float, y1: float, x2: float, y2: float) -> EasingFunction:
         the eased value computed from the cubic Bezier curve.
 
     """
-
-    # Compute Bezier curve x for a given parameter t.
-    def sample_curve_x(t: float) -> float:
-        return 3 * x1 * (1 - t) ** 2 * t + 3 * x2 * (1 - t) * t**2 + t**3
-
-    # Compute Bezier curve y for a given parameter t.
-    def sample_curve_y(t: float) -> float:
-        return 3 * y1 * (1 - t) ** 2 * t + 3 * y2 * (1 - t) * t**2 + t**3
-
-    # Compute derivative of curve x with respect to t.
-    def sample_curve_derivative_x(t: float) -> float:
-        return 3 * (1 - t) ** 2 * x1 + 6 * (1 - t) * t * (x2 - x1) + 3 * t**2 * (1 - x2)
-
-    def bezier_easing(progress: float) -> float:
-        # Clamp progress between 0 and 1.
-        if progress <= 0:
-            return 0
-        if progress >= 1:
-            return 1
-
-        # Find t such that sample_curve_x(t) is close to progress.
-        t = progress  # initial guess
-        for _ in range(20):
-            x_est = sample_curve_x(t)
-            dx = x_est - progress
-            if abs(dx) < 1e-5:
-                break
-            d = sample_curve_derivative_x(t)
-            if abs(d) < 1e-6:
-                break
-            t -= dx / d
-        return sample_curve_y(t)
-
-    return functools.wraps(bezier_easing)(functools.lru_cache(maxsize=8192)(bezier_easing))
+    pass
 
 
 make_easing = functools.wraps(make_easing)(functools.lru_cache(maxsize=8192)(make_easing))
@@ -627,23 +594,11 @@ class EasingTracker:
             float: The new eased value after advancing one step.
 
         """
-        if self.current_step < self.total_steps:
-            self.current_step += 1
-            self.progress_ratio = self.current_step / self.total_steps
-            self.eased_value = self.easing_function(self.progress_ratio)
-            if self._clamp:
-                self.eased_value = max(0.0, min(self.eased_value, 1.0))
-            self.step_delta = self.eased_value - self._last_eased_value
-            self._last_eased_value = self.eased_value
-        return self.eased_value
+        pass
 
     def reset(self) -> None:
         """Reset the easing tracker to the initial state."""
-        self.current_step = 0
-        self.progress_ratio = 0.0
-        self.step_delta = 0.0
-        self.eased_value = 0.0
-        self._last_eased_value = 0.0
+        pass
 
     def is_complete(self) -> bool:
         """Check if the easing tracker has completed all steps.
@@ -652,7 +607,7 @@ class EasingTracker:
             bool: True if all steps have been completed, False otherwise.
 
         """
-        return self.current_step >= self.total_steps
+        pass
 
     def __iter__(self) -> typing.Iterator[float]:
         """Iterate over eased values until completion.
@@ -713,30 +668,7 @@ class SequenceEaser(typing.Generic[_T]):
             typing.Sequence[_T]: The elements added in the current step.
 
         """
-        previous_eased = self.easing_tracker.eased_value
-        eased_value = self.easing_tracker.step()
-        seq_len = len(self.sequence)
-        if seq_len == 0:
-            self.added = self.sequence[:0]
-            self.removed = self.sequence[:0]
-            self.total = self.sequence[:0]
-            return self.added
-
-        length = int(eased_value * seq_len)
-        previous_length = int(previous_eased * seq_len)
-
-        if length > previous_length:
-            self.added = self.sequence[previous_length:length]
-            self.removed = self.sequence[:0]
-        elif length < previous_length:
-            self.added = self.sequence[:0]
-            self.removed = self.sequence[length:previous_length]
-        else:
-            self.added = self.sequence[:0]
-            self.removed = self.sequence[:0]
-
-        self.total = self.sequence[:length]
-        return self.added
+        pass
 
     def is_complete(self) -> bool:
         """Check if the easing over the sequence is complete.
@@ -745,11 +677,8 @@ class SequenceEaser(typing.Generic[_T]):
             bool: True if all steps have been completed, False otherwise.
 
         """
-        return self.easing_tracker.is_complete()
+        pass
 
     def reset(self) -> None:
         """Reset the SequenceEaser to the initial state."""
-        self.easing_tracker.reset()
-        self.added = self.sequence[:0]
-        self.removed = self.sequence[:0]
-        self.total = self.sequence[:0]
+        pass

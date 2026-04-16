@@ -117,83 +117,7 @@ class ExpandIterator(BaseEffectIterator[ExpandConfig]):
 
     def build(self) -> None:
         """Build the Expand effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            if self.terminal.config.existing_color_handling == "dynamic":
-                self.character_final_color_map[character] = ColorPair(
-                    fg=character.animation.input_fg_color,
-                    bg=character.animation.input_bg_color,
-                )
-            else:
-                self.character_final_color_map[character] = ColorPair(
-                    fg=final_gradient_mapping[character.input_coord],
-                )
-        for character in self.terminal.get_characters():
-            character.motion.set_coordinate(self.terminal.canvas.center)
-            input_coord_path = character.motion.new_path(
-                speed=self.config.movement_speed,
-                ease=self.config.expand_easing,
-            )
-            input_coord_path.new_waypoint(character.input_coord)
-            self.terminal.set_character_visibility(character, is_visible=True)
-            self.active_characters.add(character)
-            character.event_handler.register_event(
-                EventHandler.Event.PATH_ACTIVATED,
-                input_coord_path,
-                EventHandler.Action.SET_LAYER,
-                1,
-            )
-            character.event_handler.register_event(
-                EventHandler.Event.PATH_COMPLETE,
-                input_coord_path,
-                EventHandler.Action.SET_LAYER,
-                0,
-            )
-            character.motion.activate_path(input_coord_path)
-            gradient_scn = character.animation.new_scene(sync=Scene.SyncMetric.DISTANCE)
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_gradient = (
-                    Gradient(final_gradient.spectrum[0], character.animation.input_fg_color, steps=10)
-                    if character.animation.input_fg_color
-                    else None
-                )
-                bg_gradient = (
-                    Gradient(final_gradient.spectrum[0], character.animation.input_bg_color, steps=10)
-                    if character.animation.input_bg_color
-                    else None
-                )
-                if fg_gradient or bg_gradient:
-                    gradient_scn.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        1,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    gradient_scn.add_frame(
-                        character.input_symbol,
-                        1,
-                        colors=ColorPair(),
-                    )
-            else:
-                gradient = Gradient(
-                    final_gradient.spectrum[0],
-                    cast("Color", self.character_final_color_map[character].fg_color),
-                    steps=10,
-                )
-                gradient_scn.apply_gradient_to_symbols(
-                    character.input_symbol,
-                    5,
-                    fg_gradient=gradient,
-                )
-            character.animation.activate_scene(gradient_scn)
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -214,8 +138,8 @@ class Expand(BaseEffect[ExpandConfig]):
 
     @property
     def _config_cls(self) -> type[ExpandConfig]:
-        return ExpandConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[ExpandIterator]:
-        return ExpandIterator
+        pass

@@ -93,23 +93,4 @@ class RecursiveBacktracker(SpanningTreeGenerator):
             stack and `complete` still set to `False`.
 
         """
-        self.char_last_linked = None
-        self.stack_last_popped = None
-        if self.stack:
-            unvisited_neighbors = self.get_neighbors(
-                self._current_char,
-                limit_to_text_boundary=self.limit_to_text_boundary,
-            )
-            if unvisited_neighbors:
-                next_char = random.choice(unvisited_neighbors)
-                self._current_char._link(next_char)
-                self.char_link_order.append(next_char)
-                self.char_last_linked = next_char
-                self.stack.append(next_char)
-                self._current_char = next_char
-            else:
-                self.stack_last_popped = self.stack.pop()
-                if self.stack:
-                    self._current_char = self.stack[-1]
-        else:
-            self.complete = True
+        pass

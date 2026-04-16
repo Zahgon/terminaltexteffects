@@ -216,10 +216,7 @@ class Path:
             Waypoint: The waypoint with the given waypoint_id.
 
         """
-        waypoint = self.waypoint_lookup.get(waypoint_id, None)
-        if not waypoint:
-            raise WaypointNotFoundError(waypoint_id)
-        return waypoint
+        pass
 
     def step(self, event_handler: base_character.EventHandler) -> Coord:
         """Progresses to the next step along the path and returns the coordinate at that step.
@@ -235,55 +232,7 @@ class Path:
             Coord: The next coordinate on the path.
 
         """
-        if not self.max_steps or self.current_step >= self.max_steps or not self.total_distance:
-            # if the path has zero distance or there are no more steps, return the final waypoint coordinate
-            return self.segments[-1].end.coord
-        self.current_step += 1
-        if self.ease:
-            distance_factor = self.ease(self.current_step / self.max_steps)
-        else:
-            distance_factor = self.current_step / self.max_steps
-
-        distance_to_travel = distance_factor * self.total_distance
-        self.last_distance_reached = distance_to_travel
-        for segment in self.segments:
-            if distance_to_travel <= segment.distance:
-                active_segment = segment
-                if not segment.enter_event_triggered:
-                    segment.enter_event_triggered = True
-                    event_handler._handle_event(event_handler.Event.SEGMENT_ENTERED, segment.end)
-                break
-            distance_to_travel -= segment.distance
-            if not segment.exit_event_triggered:
-                segment.exit_event_triggered = True
-                event_handler._handle_event(event_handler.Event.SEGMENT_EXITED, segment.end)
-        # if the distance_to_travel is further than the last waypoint,
-        # preserve the distance from the start of the final segment
-        else:
-            active_segment = self.segments[-1]
-            distance_to_travel += active_segment.distance
-        if active_segment.distance == 0:
-            segment_distance_to_travel_factor = 0.0
-        elif self.ease:
-            segment_distance_to_travel_factor = distance_to_travel / active_segment.distance
-        else:
-            segment_distance_to_travel_factor = min((distance_to_travel / active_segment.distance, 1))
-
-        if active_segment.end.bezier_control:
-            next_coord = geometry.find_coord_on_bezier_curve(
-                active_segment.start.coord,
-                active_segment.end.bezier_control,
-                active_segment.end.coord,
-                segment_distance_to_travel_factor,
-            )
-        else:
-            next_coord = geometry.find_coord_on_line(
-                active_segment.start.coord,
-                active_segment.end.coord,
-                segment_distance_to_travel_factor,
-            )
-
-        return next_coord
+        pass
 
     def __eq__(self, other: object) -> bool:
         """Check if two Path objects are equal.
@@ -360,7 +309,7 @@ class Motion:
             coord (Coord): coordinate
 
         """
-        self.current_coord = coord
+        pass
 
     def new_path(
         self,
@@ -440,7 +389,7 @@ class Motion:
             bool: True if the character has no active path, False otherwise.
 
         """
-        return self.active_path is None
+        pass
 
     def chain_paths(self, paths: list[Path], *, loop: bool = False) -> None:
         """Create a chain of paths.
@@ -454,24 +403,7 @@ class Motion:
             loop (bool, optional): Whether the chain should loop. Defaults to False.
 
         """
-        if len(paths) < 2:
-            return
-        for i, path in enumerate(paths):
-            if i == 0:
-                continue
-            self.character.event_handler.register_event(
-                self.character.event_handler.Event.PATH_COMPLETE,
-                paths[i - 1],
-                self.character.event_handler.Action.ACTIVATE_PATH,
-                path,
-            )
-        if loop:
-            self.character.event_handler.register_event(
-                self.character.event_handler.Event.PATH_COMPLETE,
-                paths[-1],
-                self.character.event_handler.Action.ACTIVATE_PATH,
-                paths[0],
-            )
+        pass
 
     def activate_path(self, path: Path | str) -> None:
         """Activates the first waypoint in the given path and updates the path's properties accordingly.
@@ -555,17 +487,7 @@ class Motion:
             PathNotFoundError: If `path` is a string and no path with that ID exists.
 
         """
-        if path is None:
-            self.active_path = None
-            return
-        if isinstance(path, str):
-            found_path = self.query_path(path)
-            if found_path is None:
-                raise PathNotFoundError(path)
-        else:
-            found_path = path
-        if self.active_path and self.active_path is found_path:
-            self.active_path = None
+        pass
 
     def move(self) -> None:
         """Move the character along the active path.
@@ -584,31 +506,4 @@ class Motion:
         The character's previous coordinate is preserved before moving to allow for clearing the location
         in the terminal.
         """
-        # preserve previous coordinate to allow for clearing the location in the terminal
-        self.previous_coord = Coord(self.current_coord.column, self.current_coord.row)
-
-        if not self.active_path or not self.active_path.segments:
-            return
-        self.current_coord = self.active_path.step(self.character.event_handler)
-        if self.active_path.current_step == self.active_path.max_steps:
-            if self.active_path.hold_time and self.active_path.hold_time_remaining == self.active_path.hold_time:
-                self.character.event_handler._handle_event(
-                    self.character.event_handler.Event.PATH_HOLDING,
-                    self.active_path,
-                )
-                self.active_path.hold_time_remaining -= 1
-                return
-            if self.active_path.hold_time_remaining:
-                self.active_path.hold_time_remaining -= 1
-                return
-            if self.active_path.loop and len(self.active_path.segments) > 1:
-                looping_path = self.active_path
-                self.deactivate_path(self.active_path)
-                self.activate_path(looping_path)
-            else:
-                self.completed_path = self.active_path
-                self.deactivate_path(self.active_path)
-                self.character.event_handler._handle_event(
-                    self.character.event_handler.Event.PATH_COMPLETE,
-                    self.completed_path,
-                )
+        pass

@@ -131,22 +131,15 @@ class OverflowIterator(BaseEffectIterator[OverflowConfig]):
 
         def move_up(self) -> None:
             """Move the row up by one row."""
-            for character in self.characters:
-                current_row = character.motion.current_coord.row
-                character.motion.set_coordinate(Coord(character.motion.current_coord.column, current_row + 1))
+            pass
 
         def setup(self) -> None:
             """Set up the row for display."""
-            for character in self.characters:
-                character.motion.set_coordinate(Coord(character.input_coord.column, 0))
+            pass
 
         def set_color(self, fg_color: Color | None = None, bg_color: Color | None = None) -> None:
             """Set the color of the row."""
-            for character in self.characters:
-                character.animation.set_appearance(
-                    character.input_symbol,
-                    ColorPair(fg=fg_color, bg=bg_color),
-                )
+            pass
 
     def __init__(self, effect: Overflow) -> None:
         """Initialize the effect iterator."""
@@ -159,71 +152,7 @@ class OverflowIterator(BaseEffectIterator[OverflowConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters(outer_fill_chars=True, inner_fill_chars=True):
-            self.character_final_color_map[character] = final_gradient_mapping.get(
-                character.input_coord,
-                Color("#000000"),
-            )
-        lower_range, upper_range = self.config.overflow_cycles_range
-        rows = self.terminal.get_characters_grouped(argutils.CharacterGroup.ROW_TOP_TO_BOTTOM)
-        if upper_range > 0:
-            for _ in range(random.randint(lower_range, upper_range)):
-                random.shuffle(rows)
-                for row in rows:
-                    copied_characters = []
-                    # copy the character attributes to new characters
-                    for character in row:
-                        character_copy = self.terminal.add_character(character.input_symbol, character.input_coord)
-                        character_copy.animation.existing_color_handling = self.terminal.config.existing_color_handling
-                        character_copy.uses_input_preexisting_colors = True
-                        character_copy._input_ansi_sequences = character._input_ansi_sequences
-                        character_copy.animation.no_color = character.animation.no_color
-                        character_copy.animation.use_xterm_colors = character.animation.use_xterm_colors
-                        character_copy.animation.input_fg_color = character.animation.input_fg_color
-                        character_copy.animation.input_bg_color = character.animation.input_bg_color
-                        copied_characters.append(character_copy)
-                    self.pending_rows.append(OverflowIterator.Row(copied_characters))
-        # add rows in correct order to the end of self.pending_rows
-        for row in self.terminal.get_characters_grouped(
-            argutils.CharacterGroup.ROW_TOP_TO_BOTTOM,
-            outer_fill_chars=True,
-            inner_fill_chars=True,
-        ):
-            next_row = OverflowIterator.Row(row)
-            for character in next_row.characters:
-                if self.terminal.config.existing_color_handling == "dynamic":
-                    if any((character.animation.input_fg_color, character.animation.input_bg_color)):
-                        character.animation.set_appearance(
-                            character.animation.current_character_visual.symbol,
-                            ColorPair(
-                                fg=character.animation.input_fg_color,
-                                bg=character.animation.input_bg_color,
-                            ),
-                        )
-                    else:
-                        character.animation.set_appearance(
-                            character.animation.current_character_visual.symbol,
-                            ColorPair(),
-                        )
-                else:
-                    character.animation.set_appearance(
-                        character.animation.current_character_visual.symbol,
-                        ColorPair(fg=self.character_final_color_map[character]),
-                    )
-            self.pending_rows.append(OverflowIterator.Row(row, final=True))
-        self._delay = 0
-        self._overflow_gradient = Gradient(
-            *self.config.overflow_gradient_stops,
-            steps=max((self.terminal.canvas.top // max(1, len(self.config.overflow_gradient_stops) - 1)), 1),
-        )
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -275,8 +204,8 @@ class Overflow(BaseEffect[OverflowConfig]):
 
     @property
     def _config_cls(self) -> type[OverflowConfig]:
-        return OverflowConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[OverflowIterator]:
-        return OverflowIterator
+        pass

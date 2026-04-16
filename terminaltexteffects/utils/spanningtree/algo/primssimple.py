@@ -96,27 +96,4 @@ class PrimsSimple(SpanningTreeGenerator):
             and `complete` still set to `False`.
 
         """
-        if self.edge_chars:
-            self._current_char = self.edge_chars.pop(random.randrange(len(self.edge_chars)))
-            self.edge_last_popped = self._current_char
-            unlinked_neighbors = self.get_neighbors(
-                self._current_char,
-                limit_to_text_boundary=self.limit_to_text_boundary,
-            )
-
-            if unlinked_neighbors:
-                next_char = unlinked_neighbors.pop(random.randrange(len(unlinked_neighbors)))
-                self._current_char._link(next_char)
-                self.char_link_order.append(next_char)
-                self.char_last_linked = next_char
-                if unlinked_neighbors:
-                    self.edge_chars.append(self._current_char)
-                unlinked_neighbors = self.get_neighbors(
-                    next_char,
-                    limit_to_text_boundary=self.limit_to_text_boundary,
-                )
-                if unlinked_neighbors:
-                    self.edge_chars.append(next_char)
-                    self.edge_last_added = next_char
-        else:
-            self.complete = True
+        pass

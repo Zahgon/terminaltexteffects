@@ -103,21 +103,7 @@ def find_coords_in_circle(center: Coord, diameter: int) -> list[Coord]:
         list[Coord]: A list of coordinates within the circle.
 
     """
-    h, k = center.column, center.row
-    coords_in_ellipse: list[Coord] = []
-    if not diameter:
-        return coords_in_ellipse
-
-    a_squared = diameter**2
-    b_squared = (diameter / 2) ** 2
-
-    for x in range(h - diameter, h + diameter + 1):
-        x_component = ((x - h) ** 2) / a_squared
-        max_y_offset = int((b_squared * (1 - x_component)) ** 0.5)
-        for y in range(k - max_y_offset, k + max_y_offset + 1):
-            coords_in_ellipse.append(Coord(x, y))  # noqa: PERF401
-
-    return coords_in_ellipse
+    pass
 
 
 find_coords_in_circle = functools.wraps(find_coords_in_circle)(functools.lru_cache(maxsize=8192)(find_coords_in_circle))
@@ -138,18 +124,7 @@ def find_coords_in_rect(origin: Coord, distance: int) -> list[Coord]:
         list[Coord]: list of Coord points in the rectangle
 
     """
-    left_boundary = origin.column - distance
-    right_boundary = origin.column + distance
-    top_boundary = origin.row - distance
-    bottom_boundary = origin.row + distance
-    coords: list[Coord] = []
-    if not distance:
-        return coords
-    for column in range(left_boundary, right_boundary + 1):
-        for row in range(top_boundary, bottom_boundary + 1):
-            coords.append(Coord(column, row))  # noqa: PERF401
-
-    return coords
+    pass
 
 
 find_coords_in_rect = functools.wraps(find_coords_in_rect)(functools.lru_cache(maxsize=8192)(find_coords_in_rect))
@@ -171,18 +146,7 @@ def find_coords_on_rect(origin: Coord, half_width: int, half_height: int) -> lis
         list[Coord]: list of Coord points in the rectangle
 
     """
-    coords: list[Coord] = []
-    if not half_width or not half_height:
-        return coords
-    for column in range(origin.column - half_width, origin.column + half_width + 1):
-        if column == origin.column - half_width or column == origin.column + half_width:
-            for row in range(origin.row - half_height, origin.row + half_height + 1):
-                coords.append(Coord(column, row))  # noqa: PERF401
-        else:
-            coords.append(Coord(column, origin.row - half_height))
-            coords.append(Coord(column, origin.row + half_height))
-
-    return coords
+    pass
 
 
 find_coords_on_rect = functools.wraps(find_coords_on_rect)(functools.lru_cache(maxsize=8192)(find_coords_on_rect))
@@ -204,15 +168,7 @@ def extrapolate_along_ray(origin: Coord, target: Coord, offset_from_target: floa
         Coord: Coordinate at the given distance (c).
 
     """
-    total_distance = find_length_of_line(origin, target) + offset_from_target
-    if total_distance == 0 or origin == target:
-        return target
-    t = total_distance / find_length_of_line(origin, target)
-    next_column, next_row = (
-        ((1 - t) * origin.column + t * target.column),
-        ((1 - t) * origin.row + t * target.row),
-    )
-    return Coord(round(next_column), round(next_row))
+    pass
 
 
 extrapolate_along_ray = functools.wraps(extrapolate_along_ray)(
@@ -266,9 +222,7 @@ def find_coord_on_line(start: Coord, end: Coord, t: float) -> Coord:
         Coord: The coordinate on the line corresponding to the given parameter value.
 
     """
-    x = (1 - t) * start.column + t * end.column
-    y = (1 - t) * start.row + t * end.row
-    return Coord(round(x), round(y))
+    pass
 
 
 find_coord_on_line = functools.wraps(find_coord_on_line)(functools.lru_cache(maxsize=16384)(find_coord_on_line))
@@ -349,26 +303,7 @@ def find_normalized_distance_from_center(bottom: int, top: int, left: int, right
         float: Normalized distance from the center of the rectangle on the Canvas, float between 0 and 1.
 
     """
-    y_offset = bottom - 1
-    x_offset = left - 1
-    right = right - x_offset
-    top = top - y_offset
-    center_x = right / 2
-    center_y = top / 2
-
-    if (other_coord.column - x_offset) not in range(left - x_offset, right + 1) or (
-        other_coord.row - y_offset
-    ) not in range(bottom - y_offset, top + 1):
-        msg = "Coordinate is not within the rectangle."
-        raise ValueError(msg)
-
-    max_distance = ((right**2) + ((top * 2) ** 2)) ** 0.5
-
-    distance = (
-        ((other_coord.column - x_offset) - center_x) ** 2 + (((other_coord.row - y_offset) - center_y) * 2) ** 2
-    ) ** 0.5
-
-    return distance / (max_distance / 2)
+    pass
 
 
 find_normalized_distance_from_center = functools.wraps(find_normalized_distance_from_center)(

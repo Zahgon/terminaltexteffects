@@ -152,11 +152,7 @@ class CharacterGroupArg:
             CharacterGroup: validated CharacterGroup
 
         """
-        try:
-            return CharacterGroup[arg.upper()]
-        except KeyError:
-            msg = f"invalid CharacterGroup: '{arg}' is not a valid CharacterGroup."
-            raise argparse.ArgumentTypeError(msg) from None
+        pass
 
 
 class CharacterSort(Enum):
@@ -195,11 +191,7 @@ class CharacterSortArg:
             CharacterSort: validated CharacterSort
 
         """
-        try:
-            return CharacterSort[arg.upper()]
-        except KeyError:
-            msg = f"invalid CharacterSort: '{arg}' is not a valid CharacterSort."
-            raise argparse.ArgumentTypeError(msg) from None
+        pass
 
 
 class ColorSort(Enum):
@@ -234,11 +226,7 @@ class ColorSortArg:
             ColorSort: validated ColorSort
 
         """
-        try:
-            return ColorSort[arg.upper()]
-        except KeyError:
-            msg = f"invalid ColorSort: '{arg}' is not a valid ColorSort."
-            raise argparse.ArgumentTypeError(msg) from None
+        pass
 
 
 class TupleAction(argparse.Action):
@@ -285,17 +273,7 @@ class PositiveInt:
             int: validated positive integer
 
         """
-        try:
-            arg_int = int(arg)
-
-        except ValueError:
-            msg = f"invalid value: '{arg}' is not a valid integer."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if arg_int > 0:
-            return arg_int
-        msg = f"invalid value: '{arg}' is not a valid value. Argument must be an integer > 0."
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class NonNegativeInt:
@@ -322,17 +300,7 @@ class NonNegativeInt:
             int: validated gap value
 
         """
-        try:
-            arg_int = int(arg)
-
-        except ValueError:
-            msg = f"invalid value: '{arg}' is not a valid integer."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if arg_int < 0:
-            msg = f"invalid value: '{arg}' Argument must be int >= 0."
-            raise argparse.ArgumentTypeError(msg) from None
-        return arg_int
+        pass
 
 
 class PositiveIntRange:
@@ -362,26 +330,7 @@ class PositiveIntRange:
             tuple[int,int]: validated range
 
         """
-        try:
-            start, end = map(int, arg.split("-"))
-            if start <= 0:
-                msg = f"invalid range: '{arg}' is not a valid range of positive ints. Must be start > 0. Ex: 1-10"
-                raise argparse.ArgumentTypeError(
-                    msg,
-                )
-            if start > end:
-                msg = f"invalid range: '{arg}' is not a valid range of positive ints. Must be start <= end. Ex: 1-10"
-                raise argparse.ArgumentTypeError(
-                    msg,
-                )
-
-        except ValueError:
-            msg = f"invalid range: '{arg}' is not a valid range of positive ints. Must be start-end. Ex: 1-10"
-            raise argparse.ArgumentTypeError(
-                msg,
-            ) from None
-        else:
-            return start, end
+        pass
 
 
 class PositiveFloat:
@@ -408,16 +357,7 @@ class PositiveFloat:
             float: validated positive float
 
         """
-        try:
-            float(arg)
-        except ValueError:
-            msg = f"invalid value: '{arg}' is not a valid float."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if float(arg) > 0:
-            return float(arg)
-        msg = f"invalid value: '{arg}' is not a valid value. Argument must be a float > 0."
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class NonNegativeFloat:
@@ -444,16 +384,7 @@ class NonNegativeFloat:
             float: validated value
 
         """
-        try:
-            float(arg)
-        except ValueError:
-            msg = f"invalid argument value: '{arg}' is not a valid float."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if float(arg) < 0:
-            msg = f"invalid argument value: '{arg}' is out of range. Must be float >= 0."
-            raise argparse.ArgumentTypeError(msg)
-        return float(arg)
+        pass
 
 
 class PositiveFloatRange:
@@ -480,25 +411,7 @@ class PositiveFloatRange:
             tuple[float,float]: validated range
 
         """
-        try:
-            start, end = map(float, arg.split("-"))
-            if start > end:
-                msg = f"invalid range: '{arg}' is not a valid range of floats. Must be start <= end. Ex: 0.1-1.0"
-                raise argparse.ArgumentTypeError(
-                    msg,
-                )
-            if start == 0 or end == 0:
-                msg = f"invalid range: '{arg}' is not a valid range of floats. Must be start > 0. Ex: 0.1-1.0"
-                raise argparse.ArgumentTypeError(
-                    msg,
-                )
-
-        except ValueError:
-            msg = f"invalid range: '{arg}' is not a valid range. Must be start-end. Ex: 0.1-1.0"
-            raise argparse.ArgumentTypeError(msg) from None
-
-        else:
-            return start, end
+        pass
 
 
 class NonNegativeRatio:
@@ -527,16 +440,7 @@ class NonNegativeRatio:
             float: validated float value
 
         """
-        try:
-            float(arg)
-        except ValueError:
-            msg = f"invalid value: '{arg}' is not a float or int."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if 0 <= float(arg) <= 1:
-            return float(arg)
-        msg = f"invalid value: '{arg}' is not a float >= 0 and <= 1. Example: 0.5"
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class PositiveRatio:
@@ -565,16 +469,7 @@ class PositiveRatio:
             float: validated float value
 
         """
-        try:
-            float(arg)
-        except ValueError:
-            msg = f"invalid value: '{arg}' is not a float or int."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if 0 < float(arg) <= 1:
-            return float(arg)
-        msg = f"invalid value: '{arg}' must be 0 < n <=1. Example: 0.5"
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class GradientDirection:
@@ -601,19 +496,7 @@ class GradientDirection:
             argparse.ArgumentTypeError: Argument value is not a valid gradient direction.
 
         """
-        direction_map = {
-            "horizontal": Gradient.Direction.HORIZONTAL,
-            "vertical": Gradient.Direction.VERTICAL,
-            "diagonal": Gradient.Direction.DIAGONAL,
-            "radial": Gradient.Direction.RADIAL,
-        }
-        if arg.lower() in direction_map:
-            return direction_map[arg.lower()]
-        msg = (
-            f"invalid gradient direction: '{arg}' is not a valid gradient direction. Choices are diagonal,"
-            " horizontal, vertical, or radial."
-        )
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class ColorArg:
@@ -642,26 +525,7 @@ class ColorArg:
             Color : validated color value
 
         """
-        xterm_min = 0
-        xterm_max = 255
-        if len(arg) <= 3:
-            try:
-                return Color(int(arg))
-            except ValueError:
-                msg = (
-                    f"invalid color value: '{arg}' is not a valid XTerm or RGB color."
-                    f" Must be in range {xterm_min}-{xterm_max} or 000000-FFFFFF."
-                )
-                raise argparse.ArgumentTypeError(msg) from None
-        else:
-            try:
-                return Color(arg)
-            except ValueError:
-                msg = (
-                    f"invalid color value: '{arg}' is not a valid XTerm or RGB color."
-                    f" Must be in range {xterm_min}-{xterm_max} or 000000-FFFFFF."
-                )
-                raise argparse.ArgumentTypeError(msg) from None
+        pass
 
 
 class Symbol:
@@ -685,10 +549,7 @@ class Symbol:
             str: validated symbol
 
         """
-        if len(arg) == 1 and arg.isprintable():
-            return arg
-        msg = f"invalid symbol: '{arg}' is not a valid symbol. Must be a single ASCII/UTF-8 character."
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class CanvasDimension:
@@ -715,10 +576,7 @@ class CanvasDimension:
             int: validated canvas dimension
 
         """
-        if arg.isdigit() or arg == "-1":
-            return int(arg)
-        msg = f"invalid value '{arg}' is not a valid integer. Must be >= -1."
-        raise argparse.ArgumentTypeError(msg)
+        pass
 
 
 class TerminalDimension:
@@ -744,18 +602,7 @@ class TerminalDimension:
             int: validated terminal dimension
 
         """
-        try:
-            dimension = int(arg)
-            if dimension < 0:
-                msg = f"invalid terminal dimensions: '{arg}' is not a valid terminal dimension. Must be >= 0."
-                raise argparse.ArgumentTypeError(msg)
-
-        except ValueError:
-            msg = f"invalid terminal dimensions: '{arg}' is not a valid terminal dimension. Must be >= 0."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        else:
-            return dimension
+        pass
 
 
 class Ease:
@@ -784,45 +631,7 @@ class Ease:
             typing.Callable: The validated easing function.
 
         """
-        easing_func_map = {
-            "linear": easing.linear,
-            "in_sine": easing.in_sine,
-            "out_sine": easing.out_sine,
-            "in_out_sine": easing.in_out_sine,
-            "in_quad": easing.in_quad,
-            "out_quad": easing.out_quad,
-            "in_out_quad": easing.in_out_quad,
-            "in_cubic": easing.in_cubic,
-            "out_cubic": easing.out_cubic,
-            "in_out_cubic": easing.in_out_cubic,
-            "in_quart": easing.in_quart,
-            "out_quart": easing.out_quart,
-            "in_out_quart": easing.in_out_quart,
-            "in_quint": easing.in_quint,
-            "out_quint": easing.out_quint,
-            "in_out_quint": easing.in_out_quint,
-            "in_expo": easing.in_expo,
-            "out_expo": easing.out_expo,
-            "in_out_expo": easing.in_out_expo,
-            "in_circ": easing.in_circ,
-            "out_circ": easing.out_circ,
-            "in_out_circ": easing.in_out_circ,
-            "in_back": easing.in_back,
-            "out_back": easing.out_back,
-            "in_out_back": easing.in_out_back,
-            "in_elastic": easing.in_elastic,
-            "out_elastic": easing.out_elastic,
-            "in_out_elastic": easing.in_out_elastic,
-            "in_bounce": easing.in_bounce,
-            "out_bounce": easing.out_bounce,
-            "in_out_bounce": easing.in_out_bounce,
-        }
-
-        try:
-            return easing_func_map[arg.lower()]
-        except KeyError:
-            msg = f"invalid ease value: '{arg}' is not a valid ease."
-            raise argparse.ArgumentTypeError(msg) from None
+        pass
 
 
 class EasingStep:
@@ -849,13 +658,4 @@ class EasingStep:
             float: validated easing step size value
 
         """
-        try:
-            f = float(arg)
-        except ValueError:
-            msg = f"invalid value: '{arg}' is not a valid float."
-            raise argparse.ArgumentTypeError(msg) from None
-
-        if 0 < f <= 1:
-            return f
-        msg = f"invalid value: '{arg}' is not a float > 0 and <= 1. Example: 0.5"
-        raise argparse.ArgumentTypeError(msg)
+        pass

@@ -149,67 +149,7 @@ class BouncyBallsIterator(BaseEffectIterator[BouncyBallsConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            self.character_final_color_map[character] = final_gradient_mapping[character.input_coord]
-            color = random.choice(self.config.ball_colors)
-            symbol = random.choice(self.config.ball_symbols)
-            ball_scene = character.animation.new_scene()
-            ball_scene.add_frame(symbol, 1, colors=ColorPair(fg=color))
-            final_scene = character.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_gradient = (
-                    Gradient(color, character.animation.input_fg_color, steps=10)
-                    if character.animation.input_fg_color
-                    else None
-                )
-                bg_gradient = (
-                    Gradient(color, character.animation.input_bg_color, steps=10)
-                    if character.animation.input_bg_color
-                    else None
-                )
-                if fg_gradient or bg_gradient:
-                    final_scene.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        6,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    final_scene.add_frame(character.input_symbol, 6, colors=ColorPair())
-            else:
-                char_final_gradient = Gradient(color, self.character_final_color_map[character], steps=10)
-                final_scene.apply_gradient_to_symbols(character.input_symbol, 6, fg_gradient=char_final_gradient)
-            character.motion.set_coordinate(
-                Coord(character.input_coord.column, int(self.terminal.canvas.top * random.uniform(1.0, 1.5))),
-            )
-            input_coord_path = character.motion.new_path(
-                speed=self.config.movement_speed,
-                ease=self.config.movement_easing,
-            )
-            input_coord_path.new_waypoint(character.input_coord)
-            character.motion.activate_path(input_coord_path)
-            character.animation.activate_scene(ball_scene)
-            character.event_handler.register_event(
-                character.event_handler.Event.PATH_COMPLETE,
-                input_coord_path,
-                character.event_handler.Action.ACTIVATE_SCENE,
-                final_scene,
-            )
-            self.pending_chars.append(character)
-        for character in sorted(self.pending_chars, key=lambda c: c.input_coord.row):
-            if character.input_coord.row not in self.group_by_row:
-                self.group_by_row[character.input_coord.row] = []
-            self.group_by_row[character.input_coord.row].append(character)
-        self.pending_chars.clear()
-        self.ball_delay = 0
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -245,8 +185,8 @@ class BouncyBalls(BaseEffect[BouncyBallsConfig]):
 
     @property
     def _config_cls(self) -> type[BouncyBallsConfig]:
-        return BouncyBallsConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[BouncyBallsIterator]:
-        return BouncyBallsIterator
+        pass

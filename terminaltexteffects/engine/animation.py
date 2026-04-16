@@ -76,28 +76,7 @@ class CharacterVisual:
 
         The `dim` attribute is stored on the visual but is not currently emitted as an ANSI sequence.
         """
-        formatting_string = ""
-        if self.bold:
-            formatting_string += ansitools.apply_bold()
-        # TODO: Review the dim ANSI sequence and decide whether CharacterVisual should emit it.
-        if self.italic:
-            formatting_string += ansitools.apply_italic()
-        if self.underline:
-            formatting_string += ansitools.apply_underline()
-        if self.blink:
-            formatting_string += ansitools.apply_blink()
-        if self.reverse:
-            formatting_string += ansitools.apply_reverse()
-        if self.hidden:
-            formatting_string += ansitools.apply_hidden()
-        if self.strike:
-            formatting_string += ansitools.apply_strikethrough()
-        if self._fg_color_code is not None:
-            formatting_string += colorterm.fg(self._fg_color_code)
-        if self._bg_color_code is not None:
-            formatting_string += colorterm.bg(self._bg_color_code)
-
-        return f"{formatting_string}{self.symbol}{ansitools.reset_all() if formatting_string else ''}"
+        pass
 
 
 @dataclass
@@ -261,39 +240,7 @@ class Scene:
             FrameDurationError: if the frame duration is less than 1
 
         """
-        # override fg and bg colors if they are set in the Scene due to existing color handling = always
-        if self.preexisting_colors:
-            colors = self.preexisting_colors
-
-        # get the color code for the fg and bg colors
-        if colors:
-            char_vis_fg_color = self._get_color_code(colors.fg_color)
-            char_vis_bg_color = self._get_color_code(colors.bg_color)
-        else:
-            char_vis_fg_color = None
-            char_vis_bg_color = None
-
-        if duration < 1:
-            raise FrameDurationError(duration)
-        char_vis = CharacterVisual(
-            symbol,
-            bold=bold,
-            dim=dim,
-            italic=italic,
-            underline=underline,
-            blink=blink,
-            reverse=reverse,
-            hidden=hidden,
-            strike=strike,
-            colors=colors,
-            _fg_color_code=char_vis_fg_color,
-            _bg_color_code=char_vis_bg_color,
-        )
-        frame = Frame(char_vis, duration)
-        self.frames.append(frame)
-        for _ in range(frame.duration):
-            self.frame_index_map[self.easing_total_steps] = frame
-            self.easing_total_steps += 1
+        pass
 
     def activate(self) -> CharacterVisual:
         """Activate the Scene by returning the first frame's `CharacterVisual`.
@@ -324,16 +271,7 @@ class Scene:
             CharacterVisual: The visual of the current frame in the Scene.
 
         """
-        current_frame = self.frames[0]
-        next_visual = current_frame.character_visual
-        current_frame.ticks_elapsed += 1
-        if current_frame.ticks_elapsed == current_frame.duration:
-            current_frame.ticks_elapsed = 0
-            self.played_frames.append(self.frames.pop(0))
-            if self.is_looping and not self.frames:
-                self.frames.extend(self.played_frames)
-                self.played_frames.clear()
-        return next_visual
+        pass
 
     def apply_gradient_to_symbols(
         self,
@@ -358,86 +296,7 @@ class Scene:
             AnimationSceneError: if gradients are invalid or symbols are invalid
 
         """
-        T = typing.TypeVar("T")
-        R = typing.TypeVar("R")
-
-        def cyclic_distribution(
-            larger_seq: typing.Sequence[T],
-            smaller_seq: typing.Sequence[R],
-        ) -> typing.Generator[tuple[T, R], None, None]:
-            """Distributes the elements of a smaller sequence cyclically across a larger sequence with overflow.
-
-            Example:
-                cyclic_distribution([1, 2, 3, 4, 5], [a, b]) -> [(1, a), (2, a), (3, a), (4, b), (5, b)]
-
-            Args:
-                larger_seq (typing.Sequence[T]): the larger sequence
-                smaller_seq (typing.Sequence[R]): the smaller sequence
-
-            Yields:
-                typing.Generator[tuple[T, R], None, None]: a generator yielding tuples of elements from the
-                    larger and smaller sequences
-
-            """
-            repeat_factor = len(larger_seq) // len(smaller_seq)
-            overflow_count = len(larger_seq) % len(smaller_seq)
-            overflow_used = False
-            smaller_index = 0
-            current_repeat_factor = 0
-            for larger_seq_element in larger_seq:
-                if current_repeat_factor >= repeat_factor:
-                    if overflow_count:
-                        if overflow_used:
-                            smaller_index += 1
-                            current_repeat_factor = 0
-                            overflow_used = False
-                        else:
-                            overflow_used = True
-                            overflow_count -= 1
-                    else:
-                        smaller_index += 1
-                        current_repeat_factor = 0
-
-                current_repeat_factor += 1
-                yield larger_seq_element, smaller_seq[smaller_index]
-
-        if fg_gradient is None and bg_gradient is None:
-            message = "Foreground and background gradient are None. At least one gradient must be provided."
-            raise AnimationSceneError(
-                message,
-            )
-        if not ((fg_gradient and fg_gradient.spectrum) or (bg_gradient and bg_gradient.spectrum)):
-            message = (
-                "Foreground and background gradient are empty. At least one gradient must have at least one color."
-            )
-            raise AnimationSceneError(message)
-        for symbol in symbols:
-            if len(symbol) > 1:
-                message = f"Symbol must be a string with a length of 1. Received: `{symbol}`."
-                raise AnimationSceneError(message)
-        color_pairs: list[graphics.ColorPair] = []
-        if fg_gradient and fg_gradient.spectrum and bg_gradient and bg_gradient.spectrum:
-            if len(fg_gradient.spectrum) >= len(bg_gradient.spectrum):
-                color_pairs = [
-                    graphics.ColorPair(fg=fg_color, bg=bg_color)
-                    for fg_color, bg_color in cyclic_distribution(fg_gradient.spectrum, bg_gradient.spectrum)
-                ]
-            else:
-                color_pairs = [
-                    graphics.ColorPair(fg=fg_color, bg=bg_color)
-                    for bg_color, fg_color in cyclic_distribution(bg_gradient.spectrum, fg_gradient.spectrum)
-                ]
-        elif fg_gradient and fg_gradient.spectrum:
-            color_pairs = [graphics.ColorPair(fg=color, bg=None) for color in fg_gradient.spectrum]
-        elif bg_gradient and bg_gradient.spectrum:
-            color_pairs = [graphics.ColorPair(fg=None, bg=color) for color in bg_gradient.spectrum]
-
-        if len(symbols) >= len(color_pairs):
-            for symbol, colors in cyclic_distribution(symbols, color_pairs):
-                self.add_frame(symbol, duration, colors=colors)
-        else:
-            for colors, symbol in cyclic_distribution(color_pairs, symbols):
-                self.add_frame(symbol, duration, colors=colors)
+        pass
 
     def reset_scene(self) -> None:
         """Reset the Scene to its initial playback state.
@@ -446,13 +305,7 @@ class Scene:
         `ticks_elapsed` is reset to `0`, `played_frames` is cleared, and
         `easing_current_step` is reset to `0`.
         """
-        for sequence in self.frames:
-            sequence.ticks_elapsed = 0
-            self.played_frames.append(sequence)
-        self.frames.clear()
-        self.frames.extend(self.played_frames)
-        self.played_frames.clear()
-        self.easing_current_step = 0
+        pass
 
     def __eq__(self, other: object) -> bool:
         """Check if two Scene objects are equal based on their scene_id."""
@@ -569,32 +422,7 @@ class Animation:
             Scene: The new Scene.
 
         """
-        if not scene_id:
-            found_unique = False
-            current_id = len(self.scenes)
-            while not found_unique:
-                scene_id = f"{current_id}"
-                if scene_id not in self.scenes:
-                    found_unique = True
-                else:
-                    current_id += 1
-        # TODO: Review whether scene IDs should be enforced as unique and raise on duplicates.
-        # Confirm no effects intentionally overwrite scenes today, then update this behavior and docs together.
-        if self.existing_color_handling == "always" and self.character.uses_input_preexisting_colors:
-            preexisting_colors = graphics.ColorPair(fg=self.input_fg_color, bg=self.input_bg_color)
-        else:
-            preexisting_colors = None
-        new_scene = Scene(
-            scene_id=scene_id,
-            is_looping=is_looping,
-            sync=sync,
-            ease=ease,
-            no_color=self.no_color,
-            use_xterm_colors=self.use_xterm_colors,
-        )
-        new_scene.preexisting_colors = preexisting_colors
-        self.scenes[scene_id] = new_scene
-        return new_scene
+        pass
 
     @typing.overload
     def query_scene(self, scene_id: str) -> Scene: ...
@@ -634,7 +462,7 @@ class Animation:
             bool: True if the active scene is complete, False otherwise.
 
         """
-        return bool(not self.active_scene or not self.active_scene.frames or self.active_scene.is_looping)
+        pass
 
     def set_appearance(self, symbol: str | None = None, colors: graphics.ColorPair | None = None) -> None:
         """Update the current character visual with the symbol and colors provided.
@@ -683,84 +511,7 @@ class Animation:
             Color: The adjusted color code.
 
         """
-
-        def hue_to_rgb(lightness_scaled: float, color_intensity: float, hue_value: float) -> float:
-            """Convert a hue value to an RGB value component.
-
-            This function is a helper function used in the conversion from HSL (Hue, Saturation, Lightness)
-            color space to RGB (Red, Green, Blue) color space. It takes in three parameters: lightness_scaled,
-            color_intensity, and hue_value. These parameters are derived from the HSL color space and are used
-            to calculate the corresponding RGB value.
-
-            Args:
-                lightness_scaled (float): The lightness value from the HSL color space, scaled and shifted to be used in
-                    the RGB conversion.
-                color_intensity (float): The intensity of the color, used to adjust the RGB values.
-                hue_value (float): The hue value from the HSL color space, used to calculate the RGB values.
-
-            Returns:
-                float: The calculated RGB component.
-
-            """
-            if hue_value < 0:
-                hue_value += 1
-            if hue_value > 1:
-                hue_value -= 1
-            if hue_value < 1 / 6:
-                return lightness_scaled + (color_intensity - lightness_scaled) * 6 * hue_value
-            if hue_value < 1 / 2:
-                return color_intensity
-            if hue_value < 2 / 3:
-                return lightness_scaled + (color_intensity - lightness_scaled) * (2 / 3 - hue_value) * 6
-            return lightness_scaled
-
-        normalized_red = int(color.rgb_color[0:2], 16) / 255
-        normalized_green = int(color.rgb_color[2:4], 16) / 255
-        normalized_blue = int(color.rgb_color[4:6], 16) / 255
-
-        # Convert RGB to HSL
-        max_val = max(normalized_red, normalized_green, normalized_blue)
-        min_val = min(normalized_red, normalized_green, normalized_blue)
-        lightness = (max_val + min_val) / 2
-
-        if max_val == min_val:
-            hue_value = saturation = 0.0  # achromatic
-        else:
-            diff = max_val - min_val
-            lightness_threshold = 0.5
-            saturation = (
-                diff / (2 - max_val - min_val) if lightness > lightness_threshold else diff / (max_val + min_val)
-            )
-            if max_val == normalized_red:
-                hue_value = (normalized_green - normalized_blue) / diff + (
-                    6 if normalized_green < normalized_blue else 0
-                )
-            elif max_val == normalized_green:
-                hue_value = (normalized_blue - normalized_red) / diff + 2
-            else:
-                hue_value = (normalized_red - normalized_green) / diff + 4
-            hue_value /= 6
-
-        # Adjust lightness
-        lightness = max(min(lightness * brightness, 1), 0)
-
-        # Convert back to RGB
-        if saturation == 0:
-            red = green = blue = lightness  # achromatic
-        else:
-            color_intensity = (
-                lightness * (1 + saturation)
-                if lightness < lightness_threshold  # type: ignore[unbound]
-                else lightness + saturation - lightness * saturation
-            )
-            lightness_scaled = 2 * lightness - color_intensity
-            red = hue_to_rgb(lightness_scaled, color_intensity, hue_value + 1 / 3)
-            green = hue_to_rgb(lightness_scaled, color_intensity, hue_value)
-            blue = hue_to_rgb(lightness_scaled, color_intensity, hue_value - 1 / 3)
-
-        # Convert to hex
-        adjusted_color = f"{int(red * 255):02x}{int(green * 255):02x}{int(blue * 255):02x}"
-        return graphics.Color(adjusted_color)
+        pass
 
     def _ease_animation(self, easing_func: easing.EasingFunction) -> float:
         """Return the percentage of total distance that should be moved based on the easing function.
@@ -772,10 +523,7 @@ class Animation:
             float: The percentage of total distance to move.
 
         """
-        if self.active_scene is None:
-            return 0
-        elapsed_step_ratio = self.active_scene.easing_current_step / self.active_scene.easing_total_steps
-        return easing_func(elapsed_step_ratio)
+        pass
 
     def step_animation(self) -> None:
         """Progress the Scene and apply the next visual to the character.
@@ -789,71 +537,7 @@ class Animation:
             * When a non-looping scene completes, it is reset, deactivated, and a `SCENE_COMPLETE`
               event is triggered.
         """
-        if self.active_scene and self.active_scene.frames:
-            # if the active scene is synced to movement, calculate the sequence index based on the
-            # current waypoint progress
-            if self.active_scene.sync:
-                if self.character.motion.active_path:
-                    if self.active_scene.sync == Scene.SyncMetric.STEP:
-                        sequence_index = round(
-                            (len(self.active_scene.frames) - 1)
-                            * (
-                                max(self.character.motion.active_path.current_step, 1)
-                                / max(self.character.motion.active_path.max_steps, 1)
-                            ),
-                        )
-                    elif self.active_scene.sync == Scene.SyncMetric.DISTANCE:
-                        sequence_index = round(
-                            (len(self.active_scene.frames) - 1)
-                            * (
-                                max(
-                                    max(self.character.motion.active_path.total_distance, 1)
-                                    - max(
-                                        self.character.motion.active_path.total_distance
-                                        - self.character.motion.active_path.last_distance_reached,
-                                        1,
-                                    ),
-                                    1,
-                                )
-                                / max(self.character.motion.active_path.total_distance, 1)
-                            ),
-                        )
-                    try:
-                        self.current_character_visual = self.active_scene.frames[sequence_index].character_visual  # type: ignore[unbound]
-                    except IndexError:
-                        self.current_character_visual = self.active_scene.frames[-1].character_visual
-                # when the active waypoint has been deactivated, use the final symbol in the scene and finish the scene
-                else:
-                    self.current_character_visual = self.active_scene.frames[-1].character_visual
-                    self.active_scene.played_frames.extend(self.active_scene.frames)
-                    self.active_scene.frames.clear()
-
-            elif self.active_scene and self.active_scene.ease:
-                easing_factor = self._ease_animation(self.active_scene.ease)
-                frame_index = round(easing_factor * max(self.active_scene.easing_total_steps - 1, 0))
-                frame_index = max(min(frame_index, self.active_scene.easing_total_steps - 1), 0)
-                frame = self.active_scene.frame_index_map[frame_index]
-                self.current_character_visual = frame.character_visual
-                self.active_scene.easing_current_step += 1
-                if self.active_scene.easing_current_step == self.active_scene.easing_total_steps:
-                    if self.active_scene.is_looping:
-                        self.active_scene.easing_current_step = 0
-                    else:
-                        self.active_scene.played_frames.extend(self.active_scene.frames)
-                        self.active_scene.frames.clear()
-
-            else:
-                self.current_character_visual = self.active_scene.get_next_visual()
-            if self.active_scene_is_complete():
-                completed_scene = self.active_scene
-                if not self.active_scene.is_looping:
-                    self.active_scene.reset_scene()
-                    self.active_scene = None
-
-                self.character.event_handler._handle_event(
-                    self.character.event_handler.Event.SCENE_COMPLETE,
-                    completed_scene,
-                )
+        pass
 
     def activate_scene(self, scene: Scene | str) -> None:
         """Set the active scene and updates the current character visual.
@@ -906,14 +590,4 @@ class Animation:
             SceneNotFoundError: If `scene` is a string and no scene with that ID exists.
 
         """
-        if scene is None:
-            self.active_scene = None
-            return
-        if isinstance(scene, str):
-            found_scene = self.query_scene(scene)
-            if found_scene is None:
-                raise SceneNotFoundError(scene)
-        else:
-            found_scene = scene
-        if self.active_scene and self.active_scene is found_scene:
-            self.active_scene = None
+        pass

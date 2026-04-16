@@ -191,49 +191,15 @@ class BubblesIterator(BaseEffectIterator[BubblesConfig]):
 
         def set_character_coordinates(self) -> None:
             """Set the coordinates of the characters in the bubble."""
-            for i, char in enumerate(self.characters):
-                point = geometry.find_coords_on_circle(
-                    self.anchor_char.motion.current_coord,
-                    self.radius,
-                    len(self.characters),
-                    unique=False,
-                )[i]
-                char.motion.set_coordinate(point)
-                if point.row == self.lowest_row:
-                    self.landed = True
-
-            if self.effect.config.pop_condition == "anywhere" and random.random() < 0.002:
-                self.landed = True
+            pass
 
         def make_waypoints(self) -> None:
             """Make the waypoints for the bubble."""
-            waypoint_column = random.randint(self.effect.terminal.canvas.left, self.effect.terminal.canvas.right)
-            floor_path = self.anchor_char.motion.new_path(speed=self.effect.config.bubble_speed)
-            floor_path.new_waypoint(Coord(waypoint_column, self.lowest_row))
-            self.anchor_char.motion.activate_path(floor_path)
+            pass
 
         def make_gradients(self) -> None:
             """Make the gradients for the bubble."""
-            if self.effect.config.rainbow:
-                rainbow_gradient = list(self.effect.rainbow_gradient.spectrum)
-                gradient_offset = 0
-                for character in self.characters:
-                    sheen_scene = character.animation.new_scene()
-                    for step in rainbow_gradient:
-                        sheen_scene.add_frame(character.input_symbol, 4, colors=ColorPair(fg=step))
-                    gradient_offset += 2
-                    gradient_offset %= len(rainbow_gradient)
-                    rainbow_gradient = rainbow_gradient[gradient_offset:] + rainbow_gradient[:gradient_offset]
-                    character.animation.activate_scene(sheen_scene)
-                    if character.animation.active_scene:
-                        character.animation.active_scene.is_looping = True
-
-            else:
-                bubble_color = random.choice(self.effect.config.bubble_colors)
-                for character in self.characters:
-                    sheen_scene = character.animation.new_scene()
-                    sheen_scene.add_frame(character.input_symbol, 1, colors=ColorPair(fg=bubble_color))
-                    character.animation.activate_scene(sheen_scene)
+            pass
 
         def pop(self) -> None:
             """Pop the bubble."""
@@ -266,10 +232,7 @@ class BubblesIterator(BaseEffectIterator[BubblesConfig]):
 
         def move(self) -> None:
             """Move the bubble."""
-            self.anchor_char.motion.move()
-            self.set_character_coordinates()
-            for character in self.characters:
-                character.animation.step_animation()
+            pass
 
     def __init__(self, effect: Bubbles) -> None:
         """Initialize the effect iterator."""
@@ -289,94 +252,7 @@ class BubblesIterator(BaseEffectIterator[BubblesConfig]):
 
     def build(self) -> None:
         """Build the initial state of the effect."""
-        final_gradient = Gradient(*self.config.final_gradient_stops, steps=self.config.final_gradient_steps)
-        final_gradient_mapping = final_gradient.build_coordinate_color_mapping(
-            self.terminal.canvas.text_bottom,
-            self.terminal.canvas.text_top,
-            self.terminal.canvas.text_left,
-            self.terminal.canvas.text_right,
-            self.config.final_gradient_direction,
-        )
-        for character in self.terminal.get_characters():
-            self.character_final_color_map[character] = final_gradient_mapping[character.input_coord]
-            character.layer = 1
-            pop_1_scene = character.animation.new_scene(scene_id="pop_1")
-            pop_2_scene = character.animation.new_scene()
-            pop_1_scene.add_frame("*", 9, colors=ColorPair(fg=self.config.pop_color))
-            pop_2_scene.add_frame("'", 9, colors=ColorPair(fg=self.config.pop_color))
-            final_scene = character.animation.new_scene()
-            if self.terminal.config.existing_color_handling == "dynamic":
-                fg_gradient = (
-                    Gradient(self.config.pop_color, character.animation.input_fg_color, steps=8)
-                    if character.animation.input_fg_color
-                    else None
-                )
-                bg_gradient = (
-                    Gradient(self.config.pop_color, character.animation.input_bg_color, steps=8)
-                    if character.animation.input_bg_color
-                    else None
-                )
-                if fg_gradient or bg_gradient:
-                    final_scene.apply_gradient_to_symbols(
-                        character.input_symbol,
-                        6,
-                        fg_gradient=fg_gradient,
-                        bg_gradient=bg_gradient,
-                    )
-                else:
-                    final_scene.add_frame(character.input_symbol, 6, colors=ColorPair())
-            else:
-                char_final_gradient = Gradient(
-                    self.config.pop_color,
-                    self.character_final_color_map[character],
-                    steps=8,
-                )
-                final_scene.apply_gradient_to_symbols(character.input_symbol, 6, fg_gradient=char_final_gradient)
-            character.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                pop_1_scene,
-                EventHandler.Action.ACTIVATE_SCENE,
-                pop_2_scene,
-            )
-            character.event_handler.register_event(
-                EventHandler.Event.SCENE_COMPLETE,
-                pop_2_scene,
-                EventHandler.Action.ACTIVATE_SCENE,
-                final_scene,
-            )
-            final_path = character.motion.new_path(
-                path_id="final",
-                speed=0.3,
-                ease=easing.in_out_expo,
-            )
-            final_path.new_waypoint(character.input_coord)
-            character.event_handler.register_event(
-                EventHandler.Event.PATH_COMPLETE,
-                final_path,
-                EventHandler.Action.SET_LAYER,
-                0,
-            )
-
-        unbubbled_chars = []
-        for char_list in self.terminal.get_characters_grouped(grouping=argutils.CharacterGroup.ROW_BOTTOM_TO_TOP):
-            unbubbled_chars.extend(char_list)
-        self.bubbles = []
-        while unbubbled_chars:
-            bubble_group = []
-            if len(unbubbled_chars) < 5:
-                bubble_group.extend(unbubbled_chars)
-                unbubbled_chars.clear()
-            else:
-                for _ in range(random.randint(5, min(len(unbubbled_chars), 20))):
-                    bubble_group.append(unbubbled_chars.pop(0))  # noqa: PERF401
-            bubble_origin = Coord(
-                random.randint(self.terminal.canvas.left, self.terminal.canvas.right),
-                self.terminal.canvas.top + 10,
-            )
-            new_bubble = BubblesIterator.Bubble(self, bubble_origin, bubble_group, self.terminal)
-            self.bubbles.append(new_bubble)
-        self.animating_bubbles: list[BubblesIterator.Bubble] = []
-        self.steps_since_last_bubble = 0
+        pass
 
     def __next__(self) -> str:
         """Return the next frame in the animation."""
@@ -413,8 +289,8 @@ class Bubbles(BaseEffect[BubblesConfig]):
 
     @property
     def _config_cls(self) -> type[BubblesConfig]:
-        return BubblesConfig
+        pass
 
     @property
     def _iterator_cls(self) -> type[BubblesIterator]:
-        return BubblesIterator
+        pass
